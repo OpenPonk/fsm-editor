@@ -18,7 +18,8 @@ Class {
 		'nextButton',
 		'separatorInput',
 		'separatorLabel',
-		'runButton'
+		'runButton',
+		'highlighter'
 	],
 	#category : 'OpenPonk-FSM-Simulations',
 	#package : 'OpenPonk-FSM',
@@ -113,6 +114,12 @@ OPFsmSimulator >> connectPresenters [
 		disable
 ]
 
+{ #category : 'accessing' }
+OPFsmSimulator >> highlighter [
+
+	^ highlighter ifNil: [ highlighter := OPDiagramHighlighter on: diagramController ]
+]
+
 { #category : 'initialization' }
 OPFsmSimulator >> initialize [
 
@@ -205,22 +212,12 @@ OPFsmSimulator >> preconditions [
 { #category : 'actions' }
 OPFsmSimulator >> resetAction [
 
-	diagramController model elements do: [ :each |
-		self roassalShapeForModel: each ifPresent: [ :shape | OPFsmFigureHighlighter unhighlight: shape ] ]
+	self highlighter clearAll
 ]
 
 { #category : 'accessing - spec fields' }
 OPFsmSimulator >> resetButton [
 	^ resetButton
-]
-
-{ #category : 'private' }
-OPFsmSimulator >> roassalShapeForModel: aModel ifPresent: aBlock [
-
-	diagramController
-		controllerForModel: aModel
-		ifFound: [ :controller |
-		controller diagramElement exists ifTrue: [ controller roassalShape ifNotNil: [ :shape | aBlock value: shape ] ] ]
 ]
 
 { #category : 'actions' }
@@ -300,22 +297,17 @@ OPFsmSimulator >> watchRecognizer: aRecognizer [
 		for: self.
 	aRecognizer
 		when: OPFsmRecognizerSuccess
-		do: [ :ann |
-			self roassalShapeForModel: ann place ifPresent: [ :shape | OPFsmFigureHighlighter highlightNode: shape with: Color green ] ]
+		do: [ :ann | self highlighter highlightStrokeOfModel: ann place color: Color green ]
 		for: self.
 	aRecognizer
 		when: OPFsmRecognizerFailure
 		do: [ :ann |
-				self roassalShapeForModel: ann place ifPresent: [ :shape | OPFsmFigureHighlighter highlightNode: shape with: Color red ].
+				self highlighter highlightStrokeOfModel: ann place color: Color red.
 				self letterPanel changeBoxAt: aRecognizer inputPosition - 1 to: #failure ]
 		for: self.
-	aRecognizer
-		when: OPFsmRecognizerLeave
-		do: [ :ann | self roassalShapeForModel: ann place ifPresent: [ :shape | OPFsmFigureHighlighter unhighlight: shape ] ]
-		for: self.
+	aRecognizer when: OPFsmRecognizerLeave do: [ :ann | self highlighter restoreModel: ann place ] for: self.
 	aRecognizer
 		when: OPFsmRecognizerEnter
-		do: [ :ann |
-		self roassalShapeForModel: ann place ifPresent: [ :shape | OPFsmFigureHighlighter highlight: shape with: Color orange ] ]
+		do: [ :ann | self highlighter highlightStrokeOfModel: ann place color: Color orange ]
 		for: self
 ]

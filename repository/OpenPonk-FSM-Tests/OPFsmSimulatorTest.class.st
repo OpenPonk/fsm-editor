@@ -56,32 +56,35 @@ OPFsmSimulatorTest >> tearDown [
 { #category : 'tests' }
 OPFsmSimulatorTest >> testBackAfterSingleSymbolFailureRestoresButtonsAndTerminalBox [
 
-	| zeroState zeroShape firstBox |
+	| zeroState zeroShape firstBox diagramTheme boxTheme |
 	zeroState := model states detect: [ :eachState | eachState name = '%3=0' ].
 	zeroShape := diagramController roassalShapeForModel: zeroState.
+	diagramTheme := simulator diagramTheme.
 
 	simulator input text: '9'.
 	simulator startButton click.
 	simulator nextButton click.
 	self deny: simulator nextButton isEnabled description: 'Next button must be disabled after failure on single symbol'.
 	self assert: simulator backButton isEnabled description: 'Back button must be enabled after failure on single symbol'.
-	self assert: zeroShape borderColor equals: Color red.
+	self assert: zeroShape borderColor equals: diagramTheme errorColor.
 
 	simulator backButton click.
 	self assert: simulator nextButton isEnabled description: 'Next button must be re-enabled after stepping back from failure'.
 	self assert: simulator runButton isEnabled description: 'Run button must be re-enabled after stepping back from failure'.
 	self deny: simulator backButton isEnabled description: 'Back button must be disabled after returning to starting state'.
-	self assert: zeroShape borderColor equals: Color orange.
+	self assert: zeroShape borderColor equals: diagramTheme warningColor.
 	firstBox := simulator letterPanel adapter widget submorphs first.
-	self assert: firstBox borderColor equals: Color black
+	boxTheme := OPDiagramTheme forUITheme: firstBox theme.
+	self assert: firstBox borderColor equals: boxTheme inkColor
 ]
 
 { #category : 'tests' }
 OPFsmSimulatorTest >> testFailureMidInputDisablesNextAndRunButtons [
 
-	| zeroState zeroShape |
+	| zeroState zeroShape diagramTheme firstBox boxTheme |
 	zeroState := model states detect: [ :eachState | eachState name = '%3=0' ].
 	zeroShape := diagramController roassalShapeForModel: zeroState.
+	diagramTheme := simulator diagramTheme.
 
 	simulator input text: '9, 0'.
 	simulator startAction.
@@ -93,8 +96,10 @@ OPFsmSimulatorTest >> testFailureMidInputDisablesNextAndRunButtons [
 	self deny: simulator nextButton isEnabled description: 'Next button must remain disabled after mid-input failure'.
 	self deny: simulator runButton isEnabled description: 'Run button must remain disabled after mid-input failure'.
 	self assert: simulator backButton isEnabled description: 'Back button must be enabled after mid-input failure'.
-	self assert: zeroShape borderColor equals: Color red.
-	self assert: simulator letterPanel adapter widget submorphs first borderColor equals: Color red
+	self assert: zeroShape borderColor equals: diagramTheme errorColor.
+	firstBox := simulator letterPanel adapter widget submorphs first.
+	boxTheme := OPDiagramTheme forUITheme: firstBox theme.
+	self assert: firstBox borderColor equals: boxTheme errorColor
 ]
 
 { #category : 'tests' }
@@ -204,28 +209,30 @@ OPFsmSimulatorTest >> testPreconditionsNonInteractive [
 { #category : 'tests' }
 OPFsmSimulatorTest >> testSimulationIgnoresHiddenDiagramElements [
 
-	| hiddenState zeroState zeroShape |
+	| hiddenState zeroState zeroShape diagramTheme |
 	hiddenState := model states detect: [ :eachState | eachState name = '%3=1' ].
 	zeroState := model states detect: [ :eachState | eachState name = '%3=0' ].
 	zeroShape := diagramController roassalShapeForModel: zeroState.
+	diagramTheme := simulator diagramTheme.
 	diagramController hideModelFromDiagram: hiddenState.
 
 	simulator input text: '1, 1'.
 	simulator startAction.
-	self assert: zeroShape borderColor equals: Color orange.
+	self assert: zeroShape borderColor equals: diagramTheme warningColor.
 	5 timesRepeat: [ simulator nextAction ].
-	self assert: zeroShape borderColor equals: Color green.
+	self assert: zeroShape borderColor equals: diagramTheme successColor.
 
 	simulator resetAction.
-	self assert: zeroShape borderColor equals: Color black
+	self assert: zeroShape borderColor equals: diagramTheme inkColor
 ]
 
 { #category : 'tests' }
 OPFsmSimulatorTest >> testSuccessfulStepByStepSimulationResetStopAndCompletedRunAction [
 
-	| zeroState zeroShape boxes |
+	| zeroState zeroShape boxes diagramTheme boxTheme |
 	zeroState := model states detect: [ :eachState | eachState name = '%3=0' ].
 	zeroShape := diagramController roassalShapeForModel: zeroState.
+	diagramTheme := simulator diagramTheme.
 
 	simulator input text: '1, 1'.
 	simulator startButton click.
@@ -233,19 +240,20 @@ OPFsmSimulatorTest >> testSuccessfulStepByStepSimulationResetStopAndCompletedRun
 	self deny: simulator separatorInput isEnabled description: 'Separator field must be disabled during simulation'.
 	self deny: simulator startButton isEnabled description: 'Start button must be disabled during simulation'.
 	self assert: simulator stopButton isEnabled description: 'Stop button must be enabled during simulation'.
-	self assert: zeroShape borderColor equals: Color orange.
+	self assert: zeroShape borderColor equals: diagramTheme warningColor.
 
 	boxes := simulator letterPanel adapter widget submorphs.
 	self assert: boxes size equals: 2.
+	boxTheme := OPDiagramTheme forUITheme: boxes first theme.
 
 	simulator nextButton click.
-	self assert: boxes first borderColor equals: Color orange.
+	self assert: boxes first borderColor equals: boxTheme warningColor.
 	self assert: simulator backButton isEnabled description: 'Back button must be enabled after first step'.
 
 	4 timesRepeat: [ simulator nextButton click ].
-	self assert: zeroShape borderColor equals: Color green.
-	self assert: boxes first borderColor equals: Color green muchDarker.
-	self assert: boxes second borderColor equals: Color green muchDarker.
+	self assert: zeroShape borderColor equals: diagramTheme successColor.
+	self assert: boxes first borderColor equals: boxTheme successColor.
+	self assert: boxes second borderColor equals: boxTheme successColor.
 	self deny: simulator nextButton isEnabled description: 'Next button must be disabled after reaching success'.
 	self deny: simulator runButton isEnabled description: 'Run button must be disabled after reaching success'.
 
@@ -255,7 +263,7 @@ OPFsmSimulatorTest >> testSuccessfulStepByStepSimulationResetStopAndCompletedRun
 	self deny: simulator runButton isEnabled description: 'Run action on completed recognizer must keep run disabled'.
 
 	simulator resetButton click.
-	self assert: zeroShape borderColor equals: Color black.
+	self assert: zeroShape borderColor equals: diagramTheme inkColor.
 
 	simulator stopButton click.
 	self assert: simulator input isEnabled description: 'Stop action must re-enable input field'.
@@ -269,21 +277,56 @@ OPFsmSimulatorTest >> testSuccessfulStepByStepSimulationResetStopAndCompletedRun
 OPFsmSimulatorTest >> testTerminalBoxMorphDarkThemeColorScheme [
 
 	| boxMorph |
+	{
+		PharoLightTheme new.
+		PharoDarkTheme new.
+		DarkBlueTheme new } do: [ :uiTheme |
+			| expectedTheme |
+			expectedTheme := OPDiagramTheme forUITheme: uiTheme.
+			boxMorph := OPFsmTerminalBoxMorph new.
+			boxMorph stub theme willReturn: uiTheme.
+			boxMorph initializeColorScheme.
+			self assert: boxMorph defaultBorderColor equals: expectedTheme inkColor.
+
+			boxMorph normal.
+			self assert: boxMorph color equals: uiTheme windowColor.
+			self assert: boxMorph borderColor equals: expectedTheme inkColor.
+
+			boxMorph processed.
+			self assert: boxMorph color equals: (expectedTheme adaptFillColor: Color paleOrange).
+			self assert: boxMorph borderColor equals: expectedTheme warningColor.
+			self
+				assert: (expectedTheme contrastRatioBetween: uiTheme textColor and: boxMorph color) >= 4.5
+				description: 'Processed terminal box must preserve WCAG AA text contrast'.
+
+			boxMorph failure.
+			self assert: boxMorph color equals: (expectedTheme adaptFillColor: Color paleRed).
+			self assert: boxMorph borderColor equals: expectedTheme errorColor.
+			self
+				assert: (expectedTheme contrastRatioBetween: uiTheme textColor and: boxMorph color) >= 4.5
+				description: 'Failure terminal box must preserve WCAG AA text contrast'.
+
+			boxMorph success.
+			self assert: boxMorph color equals: (expectedTheme adaptFillColor: Color paleGreen).
+			self assert: boxMorph borderColor equals: expectedTheme successColor.
+			self
+				assert: (expectedTheme contrastRatioBetween: uiTheme textColor and: boxMorph color) >= 4.5
+				description: 'Success terminal box must preserve WCAG AA text contrast' ].
+
 	boxMorph := OPFsmTerminalBoxMorph new.
-	boxMorph stub theme willReturn: PharoDarkTheme new.
+	boxMorph stub theme willReturn: PharoLightTheme new.
 	boxMorph initializeColorScheme.
-	boxMorph processed.
-	self assert: boxMorph color equals: Color paleOrange muchDarker.
-	boxMorph failure.
-	self assert: boxMorph color equals: Color paleRed muchDarker.
 	boxMorph success.
-	self assert: boxMorph color equals: Color paleGreen muchDarker
+	boxMorph stub theme willReturn: DarkBlueTheme new.
+	boxMorph themeChanged.
+	self assert: boxMorph color equals: ((OPDiagramTheme forUITheme: DarkBlueTheme new) adaptFillColor: Color paleGreen).
+	self assert: boxMorph borderColor equals: (OPDiagramTheme forUITheme: DarkBlueTheme new) successColor
 ]
 
 { #category : 'tests' }
 OPFsmSimulatorTest >> testTerminalPanelPresenterMorphBoxAndAnnouncements [
 
-	| dataEvent stateEvent boxMorph panelMorph presenter receivedDataEvents receivedStateEvents |
+	| dataEvent stateEvent boxMorph boxTheme panelMorph presenter receivedDataEvents receivedStateEvents |
 	dataEvent := OPFsmTerminalDataChanged data: #( 'a' 'b' ).
 	self assert: dataEvent data equals: #( 'a' 'b' ).
 
@@ -292,28 +335,29 @@ OPFsmSimulatorTest >> testTerminalPanelPresenterMorphBoxAndAnnouncements [
 	self assert: stateEvent inputState equals: #processed.
 
 	boxMorph := OPFsmTerminalBoxMorph new.
+	boxTheme := OPDiagramTheme forUITheme: boxMorph theme.
 	self assert: boxMorph defaultBorderWidth equals: 1.
 	self assert: boxMorph defaultBounds equals: (0 @ 0 corner: 25 @ 25).
 	self assert: boxMorph defaultColor equals: boxMorph theme windowColor.
 	boxMorph terminal: 'x'.
 	self assert: boxMorph submorphs size equals: 1.
 	boxMorph processed.
-	self assert: boxMorph borderColor equals: Color orange.
+	self assert: boxMorph borderColor equals: boxTheme warningColor.
 	boxMorph failure.
-	self assert: boxMorph borderColor equals: Color red.
+	self assert: boxMorph borderColor equals: boxTheme errorColor.
 	boxMorph success.
-	self assert: boxMorph borderColor equals: Color green muchDarker.
+	self assert: boxMorph borderColor equals: boxTheme successColor.
 	boxMorph normal.
-	self assert: boxMorph borderColor equals: Color black.
+	self assert: boxMorph borderColor equals: boxTheme inkColor.
 
 	panelMorph := OPFsmTerminalPanelMorph new.
 	self assert: panelMorph defaultColor equals: Color transparent.
 	panelMorph data: #( 'a' 'b' 'c' ).
 	self assert: panelMorph submorphs size equals: 3.
 	panelMorph changeBoxAt: 2 to: #processed.
-	self assert: panelMorph submorphs first borderColor equals: Color green muchDarker.
-	self assert: panelMorph submorphs second borderColor equals: Color orange.
-	self assert: panelMorph submorphs third borderColor equals: Color black.
+	self assert: panelMorph submorphs first borderColor equals: boxTheme successColor.
+	self assert: panelMorph submorphs second borderColor equals: boxTheme warningColor.
+	self assert: panelMorph submorphs third borderColor equals: boxTheme inkColor.
 
 	presenter := OPFsmTerminalPanelPresenter newApplication: SpApplication defaultApplication.
 	receivedDataEvents := OrderedCollection new.

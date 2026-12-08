@@ -3,20 +3,20 @@ An icon utility provider supplying toolbar and palette icons for Finite State Ma
 "
 Class {
 	#name : 'OPFsmIcons',
-	#superclass : 'Object',
+	#superclass : 'OPIcons',
 	#category : 'OpenPonk-FSM-Icons',
 	#package : 'OpenPonk-FSM',
 	#tag : 'Icons'
 }
 
-{ #category : 'icons' }
+{ #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmDiagramIcon [
 	"Answers the diagram icon for FSM."
 
-	^ Form fromBinaryStream: self opFsmDiagramIconContents base64Decoded asByteArray readStream
+	^ self iconAt: #opFsmDiagramIcon fromContents: self opFsmDiagramIconContents
 ]
 
-{ #category : 'icons' }
+{ #category : 'private - contents' }
 OPFsmIcons class >> opFsmDiagramIconContents [
 	"Answers base64 encoded PNG data for the FSM diagram icon."
 
@@ -27,13 +27,13 @@ iBCRgpeuMfrHxsBOikA1Yuc8Ac1IvYAKyKgds4BiqBfyDJCjmfFWsRrBFTNwGhk4HMuaGmEm
 ZPiIb9LKLVqZU7MtNmeUX9VI4c+vvMeqPusCWs8vzPVQRpYAAAAASUVORK5CYII='
 ]
 
-{ #category : 'icons' }
+{ #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmFinalStateIcon [
 
-	^ Form fromBinaryStream: self opFsmFinalStateIconContents base64Decoded asByteArray readStream
+	^ self iconAt: #opFsmFinalStateIcon fromContents: self opFsmFinalStateIconContents
 ]
 
-{ #category : 'icons' }
+{ #category : 'private - contents' }
 OPFsmIcons class >> opFsmFinalStateIconContents [
 	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmFinalState.png"
 	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA
@@ -44,13 +44,13 @@ JWm2q86rxBXIgIlZsSDNmxPXdW7JduLQuiLNiWvdd1m8Sv4ssignogm37pl75M5FQWvyGpb9
 UMCk9cDxYAKGnzA8xOE1Dh/SlFOe8pn++s4v54Jh4eRQWrEAAAAASUVORK5CYII='
 ]
 
-{ #category : 'icons' }
+{ #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmInitialStateIcon [
 
-	^ Form fromBinaryStream: self opFsmInitialStateIconContents base64Decoded asByteArray readStream
+	^ self iconAt: #opFsmInitialStateIcon fromContents: self opFsmInitialStateIconContents
 ]
 
-{ #category : 'icons' }
+{ #category : 'private - contents' }
 OPFsmIcons class >> opFsmInitialStateIconContents [
 	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmInitialState.png"
 	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA
@@ -59,13 +59,13 @@ cmVhdGVkIHdpdGggR0lNUFeBDhcAAAA0SURBVDjLY2AYBYQADxSTBSIZGBj+Q3EkJZpJNoQH
 i2YYxvAOE60CjyIvUCUQqRKNIwUAAFRhFQHiIcRQAAAAAElFTkSuQmCC'
 ]
 
-{ #category : 'icons' }
+{ #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmRegularStateIcon [
 
-	^ Form fromBinaryStream: self opFsmRegularStateIconContents base64Decoded asByteArray readStream
+	^ self iconAt: #opFsmRegularStateIcon fromContents: self opFsmRegularStateIconContents
 ]
 
-{ #category : 'icons' }
+{ #category : 'private - contents' }
 OPFsmIcons class >> opFsmRegularStateIconContents [
 	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmRegularState.png"
 	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA
@@ -76,13 +76,13 @@ YpX02SEFy6SlCY1pgBDy80purE/32WebTxJqdBgiusglM9QY0SOjjMiRG0PzlSYE+YdBDk0z
 yrsc06pzfgKTTTJXZ7zJ7gAAAABJRU5ErkJggg=='
 ]
 
-{ #category : 'icons' }
+{ #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmTransitionIcon [
 
-	^ Form fromBinaryStream: self opFsmTransitionIconContents base64Decoded asByteArray readStream
+	^ self iconAt: #opFsmTransitionIcon fromContents: self opFsmTransitionIconContents
 ]
 
-{ #category : 'icons' }
+{ #category : 'private - contents' }
 OPFsmIcons class >> opFsmTransitionIconContents [
 	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA

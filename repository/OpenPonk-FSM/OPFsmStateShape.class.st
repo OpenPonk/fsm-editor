@@ -35,9 +35,9 @@ OPFsmStateShape >> renderBasicShape [
 
 	^ RSCircle new
 		  size: 60;
-		  color: Color white;
+		  color: self diagramTheme surfaceColor;
 		  border: (RSBorder new
-				   color: Color black;
+				   color: self diagramTheme inkColor;
 				   width: 1.5;
 				   yourself);
 		  yourself
@@ -68,8 +68,21 @@ OPFsmStateShape >> renderShapeDetails [
 OPFsmStateShape >> selectableInteraction [
 
 	^ super selectableInteraction
-		  highlightBorderColor: Color blue;
+		  highlightBorderColor: [ self diagramTheme selectionColor ];
 		  yourself
+]
+
+{ #category : 'rendering' }
+OPFsmStateShape >> updateBorderColorFromTheme [
+
+	self roassalShape propertyAt: OPRSSelectable ifPresent: [ :selectable |
+			| key |
+			key := selectable copyKey , 'border'.
+			self roassalShape properties at: key ifPresent: [ :savedBorders |
+					savedBorders do: [ :eachBorder | eachBorder color: self diagramTheme inkColor ].
+					self roassalShape borderColor: self diagramTheme selectionColor.
+					^ self ] ].
+	self roassalShape borderColor: self diagramTheme inkColor
 ]
 
 { #category : 'rendering' }
@@ -83,7 +96,7 @@ OPFsmStateShape >> updateLabel [
 	label addAll: (textLines collect: [ :eachLine |
 				 RSLabel new
 					 text: eachLine;
-					 color: Color black;
+					 color: self diagramTheme textColor;
 					 fontSize: 11;
 					 yourself ]).
 	RSVerticalLineLayout new
@@ -96,10 +109,22 @@ OPFsmStateShape >> updateLabel [
 
 { #category : 'rendering' }
 OPFsmStateShape >> updateRenderFromModel [
+
 	self updateLabel.
 	innerCircle borderColor: (self modelElement isFinal
-		ifTrue: [ Color black ]
-		ifFalse: [ Color transparent ]).
+			 ifTrue: [ self diagramTheme inkColor ]
+			 ifFalse: [ Color transparent ]).
 	super updateRenderFromModel.
 	roassalShape signalUpdate
+]
+
+{ #category : 'rendering' }
+OPFsmStateShape >> updateShapeColorsFromTheme [
+
+	self roassalShape color: self diagramTheme surfaceColor.
+	self updateBorderColorFromTheme.
+	label children do: [ :eachLabel | eachLabel color: self diagramTheme textColor ].
+	innerCircle borderColor: (self modelElement isFinal
+			 ifTrue: [ self diagramTheme inkColor ]
+			 ifFalse: [ Color transparent ])
 ]

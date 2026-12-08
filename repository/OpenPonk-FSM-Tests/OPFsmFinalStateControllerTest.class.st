@@ -27,12 +27,13 @@ OPFsmFinalStateControllerTest >> testCreateModelInCreatesFinalState [
 
 { #category : 'tests' }
 OPFsmFinalStateControllerTest >> testRenderFinalStateShowsInnerCircle [
+
 	controller createModelIn: diagramController model.
 	diagramController addController: controller.
 	controller
 		createDiagramElement;
 		renderDiagramElement.
 	self
-		assert: (controller diagramElement attachedShapes detect: [ :s | s isKindOf: RSCircle ]) borderColor
-		equals: Color black
+		assert: (controller diagramElement attachedShapes detect: [ :eachShape | eachShape isKindOf: RSCircle ]) borderColor
+		equals: controller diagramElement diagramTheme inkColor
 ]

@@ -31,7 +31,7 @@ OPFsmStateControllerTest >> testCreateUsingAddAsTarget [
 
 	super testCreateUsingAddAsTarget.
 	self assert: controller roassalShape class identicalTo: RSCircle.
-	self assert: controller roassalShape color equals: Color white.
+	self assert: controller roassalShape color equals: controller diagramElement diagramTheme surfaceColor.
 	self assert: controller roassalShape extent equals: 61.5 @ 61.5
 ]
 

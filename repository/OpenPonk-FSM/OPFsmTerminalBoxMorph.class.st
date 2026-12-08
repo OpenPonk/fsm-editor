@@ -9,12 +9,36 @@ Class {
 	#name : 'OPFsmTerminalBoxMorph',
 	#superclass : 'BorderedMorph',
 	#instVars : [
-		'colors'
+		'colors',
+		'state'
 	],
 	#category : 'OpenPonk-FSM-Simulations',
 	#package : 'OpenPonk-FSM',
 	#tag : 'Simulations'
 }
+
+{ #category : 'updating' }
+OPFsmTerminalBoxMorph >> applyState: aStateSymbol [
+
+	state := aStateSymbol.
+	self borderColor: (self borderColorForState: aStateSymbol).
+	self color: (colors at: aStateSymbol)
+]
+
+{ #category : 'updating' }
+OPFsmTerminalBoxMorph >> borderColorForState: aStateSymbol [
+
+	aStateSymbol == #processed ifTrue: [ ^ self diagramTheme warningColor ].
+	aStateSymbol == #failure ifTrue: [ ^ self diagramTheme errorColor ].
+	aStateSymbol == #success ifTrue: [ ^ self diagramTheme successColor ].
+	^ self diagramTheme inkColor
+]
+
+{ #category : 'accessing - defaults' }
+OPFsmTerminalBoxMorph >> defaultBorderColor [
+
+	^ self diagramTheme inkColor
+]
 
 { #category : 'accessing - defaults' }
 OPFsmTerminalBoxMorph >> defaultBorderWidth [
@@ -32,36 +56,41 @@ OPFsmTerminalBoxMorph >> defaultColor [
 	^ self theme windowColor
 ]
 
+{ #category : 'accessing' }
+OPFsmTerminalBoxMorph >> diagramTheme [
+
+	^ OPDiagramTheme forUITheme: self theme
+]
+
 { #category : 'updating' }
 OPFsmTerminalBoxMorph >> failure [
-	self borderColor: Color red.
-	self color: (colors at: #failure)
+
+	self applyState: #failure
 ]
 
 { #category : 'initialization' }
 OPFsmTerminalBoxMorph >> initialize [
+
 	super initialize.
+	state := #normal.
 	self initializeColorScheme.
 	self
 		layoutPolicy: StackLayout new;
 		cellPositioning: #center;
-		cellInset: 5.
+		cellInset: 5;
+		normal
 ]
 
 { #category : 'initialization' }
 OPFsmTerminalBoxMorph >> initializeColorScheme [
 
+	| theme |
+	theme := self diagramTheme.
 	colors := {
 		          (#normal -> self theme windowColor).
-		          (#processed -> Color paleOrange).
-		          (#failure -> Color paleRed).
-		          (#success -> Color paleGreen) } asDictionary.
-	self theme class = PharoDarkTheme ifTrue: [
-			colors := {
-				          (#normal -> self theme windowColor).
-				          (#processed -> Color paleOrange muchDarker).
-				          (#failure -> Color paleRed muchDarker).
-				          (#success -> Color paleGreen muchDarker) } asDictionary ]
+		          (#processed -> (theme adaptFillColor: Color paleOrange)).
+		          (#failure -> (theme adaptFillColor: Color paleRed)).
+		          (#success -> (theme adaptFillColor: Color paleGreen)) } asDictionary
 ]
 
 { #category : 'accessing' }
@@ -71,20 +100,20 @@ OPFsmTerminalBoxMorph >> morphForTerminal: aSymbol [
 
 { #category : 'updating' }
 OPFsmTerminalBoxMorph >> normal [
-	self borderColor: Color black.
-	self color: (colors at: #normal)
+
+	self applyState: #normal
 ]
 
 { #category : 'updating' }
 OPFsmTerminalBoxMorph >> processed [
-	self borderColor: Color orange.
-	self color: (colors at: #processed)
+
+	self applyState: #processed
 ]
 
 { #category : 'updating' }
 OPFsmTerminalBoxMorph >> success [
-	self borderColor: Color green muchDarker.
-	self color: (colors at: #success)
+
+	self applyState: #success
 ]
 
 { #category : 'accessing' }
@@ -92,4 +121,12 @@ OPFsmTerminalBoxMorph >> terminal: aSymbol [
 	self submorphsDo: #delete.
 	self addMorph: (self morphForTerminal: aSymbol).
 	self bounds: (self submorphs last bounds expandBy: 4)
+]
+
+{ #category : 'theme' }
+OPFsmTerminalBoxMorph >> themeChanged [
+
+	self initializeColorScheme.
+	self applyState: state.
+	super themeChanged
 ]

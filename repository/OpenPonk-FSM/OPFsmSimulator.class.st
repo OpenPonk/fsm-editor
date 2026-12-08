@@ -19,7 +19,9 @@ Class {
 		'separatorInput',
 		'separatorLabel',
 		'runButton',
-		'highlighter'
+		'highlighter',
+		'highlightedPlace',
+		'highlightRole'
 	],
 	#category : 'OpenPonk-FSM-Simulations',
 	#package : 'OpenPonk-FSM',
@@ -115,6 +117,20 @@ OPFsmSimulator >> connectPresenters [
 ]
 
 { #category : 'accessing' }
+OPFsmSimulator >> diagramTheme [
+
+	^ diagramController diagramElement ifExists: [ :diagram | diagram diagramTheme ] else: [ OPDiagramTheme current ]
+]
+
+{ #category : 'accessing' }
+OPFsmSimulator >> highlightColorForRole: aRoleSymbol [
+
+	aRoleSymbol == #success ifTrue: [ ^ self diagramTheme successColor ].
+	aRoleSymbol == #failure ifTrue: [ ^ self diagramTheme errorColor ].
+	^ self diagramTheme warningColor
+]
+
+{ #category : 'accessing' }
 OPFsmSimulator >> highlighter [
 
 	^ highlighter ifNil: [ highlighter := OPDiagramHighlighter on: diagramController ]
@@ -148,8 +164,12 @@ OPFsmSimulator >> initializePresenters [
 OPFsmSimulator >> initializeWindow: aWindow [
 
 	super initializeWindow: aWindow.
-	aWindow initialExtent: 400 @ 300.
-	aWindow title: 'Finite State Machine Simulator'
+	OPDiagramTheme announcer unsubscribe: self.
+	OPDiagramTheme announcer when: OPThemeChanged send: #refreshTheme to: self.
+	aWindow
+		initialExtent: 400 @ 300;
+		title: 'Finite State Machine Simulator';
+		whenClosedDo: [ OPDiagramTheme announcer unsubscribe: self ]
 ]
 
 { #category : 'accessing - spec fields' }
@@ -209,9 +229,30 @@ OPFsmSimulator >> preconditions [
 	^ true
 ]
 
+{ #category : 'updating' }
+OPFsmSimulator >> refreshButtonIcons [
+
+	startButton icon: (self iconNamed: #smallDoIt).
+	stopButton icon: (self iconNamed: #stop).
+	resetButton icon: (self iconNamed: #smallUpdate).
+	backButton icon: (self iconNamed: #back).
+	nextButton icon: (self iconNamed: #forward).
+	runButton icon: (self iconNamed: #smallDoIt)
+]
+
+{ #category : 'updating' }
+OPFsmSimulator >> refreshTheme [
+
+	self refreshButtonIcons.
+	(highlightedPlace isNotNil and: [ highlightRole isNotNil ]) ifTrue: [
+		self highlighter highlightStrokeOfModel: highlightedPlace color: (self highlightColorForRole: highlightRole) ]
+]
+
 { #category : 'actions' }
 OPFsmSimulator >> resetAction [
 
+	highlightedPlace := nil.
+	highlightRole := nil.
 	self highlighter clearAll
 ]
 
@@ -297,17 +338,32 @@ OPFsmSimulator >> watchRecognizer: aRecognizer [
 		for: self.
 	aRecognizer
 		when: OPFsmRecognizerSuccess
-		do: [ :ann | self highlighter highlightStrokeOfModel: ann place color: Color green ]
+		do: [ :ann |
+				highlightedPlace := ann place.
+				highlightRole := #success.
+				self highlighter highlightStrokeOfModel: ann place color: (self highlightColorForRole: #success) ]
 		for: self.
 	aRecognizer
 		when: OPFsmRecognizerFailure
 		do: [ :ann |
-				self highlighter highlightStrokeOfModel: ann place color: Color red.
+				highlightedPlace := ann place.
+				highlightRole := #failure.
+				self highlighter highlightStrokeOfModel: ann place color: (self highlightColorForRole: #failure).
 				self letterPanel changeBoxAt: aRecognizer inputPosition - 1 to: #failure ]
 		for: self.
-	aRecognizer when: OPFsmRecognizerLeave do: [ :ann | self highlighter restoreModel: ann place ] for: self.
+	aRecognizer
+		when: OPFsmRecognizerLeave
+		do: [ :ann |
+				highlightedPlace == ann place ifTrue: [
+						highlightedPlace := nil.
+						highlightRole := nil ].
+				self highlighter restoreModel: ann place ]
+		for: self.
 	aRecognizer
 		when: OPFsmRecognizerEnter
-		do: [ :ann | self highlighter highlightStrokeOfModel: ann place color: Color orange ]
+		do: [ :ann |
+				highlightedPlace := ann place.
+				highlightRole := #enter.
+				self highlighter highlightStrokeOfModel: ann place color: (self highlightColorForRole: #enter) ]
 		for: self
 ]

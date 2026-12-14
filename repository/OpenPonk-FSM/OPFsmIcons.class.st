@@ -11,83 +11,175 @@ Class {
 
 { #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmDiagramIcon [
-	"Answers the diagram icon for FSM."
 
-	^ self iconAt: #opFsmDiagramIcon fromContents: self opFsmDiagramIconContents
+	^ self iconAt: #opFsmDiagramIcon fromContents: self opFsmDiagramIconContents contents2x: self opFsmDiagramIcon2xContents
+]
+
+{ #category : 'private - contents' }
+OPFsmIcons class >> opFsmDiagramIcon2xContents [
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADEElEQVR4nN2W0XHaQBCGV7xn
+xhWEPxWAK7BSgXEFlisIrsA4DYBf8mooIBM8KcCiAos04KMD/JoZW/kOAZGEMAF5kpl8M+vd
+27vb/X06BIH9Y/5fAZJOcG3MkzjnJvgNAuxNkRSa2W2aprIcQRA4M7tASGw5KgVI8spbmGfK
+pgS/E0kRjW8Jt4IQL2JoSzYESOpTpEu4hk0DNl0SbkXAvgfCI8zvmeLGmKfDXAvvmTN3TD1n
+UBAgqcvCPuEGbLpkz4CwEklD9p4T+rUj1kaWQ9KY+VPCwnxZwAOL2oS1oMEHGjjLIR4rtR8I
+/XzC9DGhFQQ0m80UV5vZbFaouyJff7Vm8WeFpASVLcJa8B/uOoEp04uTLgvosqhPuAGbLtk0
+IKxExTuQ4M5Y72yJpG/Mdwj9/IipyKAgwCNpwMJPhGvYcMOGLuFWBGb2g73v8H7PT9wXbI5F
+5GVA/gnXpp4zCLANxHHhvHkS1ib4V5F0hJvS6D1+Kwi4oN7QllQK2Bdlze/T35+gF6yBraHx
+DBe5P3kT7otyz9dDszPcHGtjHn+KsVVQW4Ck2zRNI1tC88IR76KWAJU+NTTfeVnLvCpA2bNt
+YaGZxcYlo8Ecbyp98dB8xFxke1IpQFnjPg0iK0GjYaPR+Pr8/Pyd4QJyE5qHdgAbAgSW3WjZ
+dl6wBuabT3GhW57MvgRYAUn3aZqGFH5iOMBi51ys7IeGf+an+AXLNXIHNvcUBCh3qSj+kcKx
+lVDuTcmaK9Z8JjyYsoAxxU8p7C9bm/ER6fuUFwy5hNiLmpN35Jrk7hh3yB9MWcBjyrOn8IjC
+kaQe4yumFpC/Jt/T8ouHsX/BHDN1MGUBjsJNCo8oHGm7gMJJMXUwZQGrwtR1HxgfkY7JtchN
+iUOXPYLHNDupO8Yd8gcTYGtUvITXFO9ZCeVOhTUXrBlaDQoCPJJiGpwQ+gZj3IAmE/I+5wV2
+8H5uQj60mlQJkGXH3sRXQvMZLnRgNQmwDZQ9+wEizvEFaH6D6znuAr42lQJWKBPSxkLjVCz7
+Xp/j34xXBfwNfgHc0rUwSnQhCAAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'private - contents' }
 OPFsmIcons class >> opFsmDiagramIconContents [
-	"Answers base64 encoded PNG data for the FSM diagram icon."
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA
-CXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH3gwRERYhhKBmygAAABl0RVh0Q29tbWVudABD
-cmVhdGVkIHdpdGggR0lNUFeBDhcAAABvSURBVDjLzZKxDcAgDAQvzMJMdEzAoGQGlvk0jmRF
-iBCRgpeuMfrHxsBOikA1Yuc8Ac1IvYAKyKgds4BiqBfyDJCjmfFWsRrBFTNwGhk4HMuaGmEm
-ZPiIb9LKLVqZU7MtNmeUX9VI4c+vvMeqPusCWs8vzPVQRpYAAAAASUVORK5CYII='
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABbElEQVR4nKWSQU7CYBCFZzgB
+K7d9eALiCeACpjegngCW7oATUE5AWbmVhWsxblxpEy/w9wZsXNevhTZRUzTxS17ezN95Q1vq
+9k/+vEDSFItRxX0IYY1bu0DSBEvMLAshbPEWSWlZllN3L2iNOqJeMrdwepM04vCRsoaLmZkF
+O8G1W85eCIxpTdLezCL6gVOYpAVDc8pO3P2JwMhAUsb8pCgKbxb0sZzD6tYK6iHDB7wmiqJ3
+7LLX690x84xS5qqFsXOhRTxKCGFv35C0I3RNWUO4wGJmc6c4i6RNWZYJoRvaHPUJ7u2Eoy9I
+GmIBDtQzwivCa/oZ5z9oF0iKGd5Q9lHFK7oivCWcWAf1AgHht2qYNkVV/0D/QfiCvhNHJimx
+Y3BIsFmUozkLBngnjkw8K1Z9qmOUo8yOvgghyM7gyMSLO/1ySrtEQ1S9jx0LZngnjmrEXbBk
+RVnDsh2WBP4NvJN2QYP4mIzb/y3Y8AnBXK4RT95zcQAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmFinalStateIcon [
 
-	^ self iconAt: #opFsmFinalStateIcon fromContents: self opFsmFinalStateIconContents
+	^ self iconAt: #opFsmFinalStateIcon fromContents: self opFsmFinalStateIconContents contents2x: self opFsmFinalStateIcon2xContents
+]
+
+{ #category : 'private - contents' }
+OPFsmIcons class >> opFsmFinalStateIcon2xContents [
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADnUlEQVR4nNWWjXEiRxCFeyJg
+HQGPCCxFcCgCyxEIIrAcgZYILEWgJQKTwaEIhCOgicAQwfrrYeF2zY+g6qp091V1dVfP656e
+YWFJ9sn8nAMIzKyPtVk52JUk7CIk3eAesPu6rmVHSCm5mc2wF2Zxu4APBxCY2VNd1yO7Aoap
+zGzCHG5nSNhJxKnZ+CthgWVovMHNMDezNRYUmGx7Oz38jjX6O2ZYEB8lYUeRNKLZK2GGRitc
+6e6VnUHUGTpq+/gMteNTdQk7QNuTvxNmaDClwciuQFJFjwfCDD1u6XFwEwcDCCiMzQssCicU
+ltYghsNF4xhyaIBmbmYLbIo2fEZSieaJMIiPI4Zwa3FsgIqiB8JoHA1H1iDpqa7r0s5ATenu
+E8KMdLpfkLA94nSI4/QhXiGWNUh6Z+2GMMN6PIwLLIi6Hj7D2oLaW8KMJGe9TxhrA9bcGhK2
+R9Izwj8IQzhGVxmodZXkN7iRu8/weyTd4yp0PXzoJmhKA/Fgkn8ljPwL+UfCzP8HWNb8yCDa
+ICpImbq3EpvL3df4AyQVOEffw4f+Fu2C0CStI0+OlA9IZRKWESBYEkbhFNHIQN1b+Z38jPAk
+4ibQ/00Y+hf0j4Sm7rMwIO8G7QGGCL4ShmDCemkgaU7+C7kNuYLUh+jbad+oGRqo+zHekZ8b
+nBrgTwTPhNbv92tc5N7IDe0C1AxNaKvVKu8h6ZHcX4TR645ec4O8GOgHG2CCoDTQt2Zrmv2C
+/xCG/hdX0OeNPkMDXfARCMGSMARTBCMDfb+HcEb+N8LID8i7wX6AQJIj6hPuT6vW1xDWTfGa
++ADxNUS7JCyw2OgW7YKwfSsrcrKGhO1R97RjhJWBWtcH62ZtRrxH25O/EhZY1E/QlAa64odI
+CJeEIUTnA8KMpAVrvxLuiEEWeCN/gyuwDPl/qL0hzKj5gTNgbcCaW0PCOqj7g1G5+5gwI3Vu
+4ijUTKgprUHSa938m2JtytrIWiSsg8B4yVDUw0dR6d23W5xsZNsX0Bd8aN5wC6zy5jMP1Hp7
+otngblh3a5GwA8QmFL4TZiiuvHUTl6DWyQN63NJjP9yOhB1FrQcnoIEbf7XcfYo/iaQHXEmt
+rIHaMXWVHSFhJxE3gZvTrIffEQ/fDO9GjAUFJnT3+ALLoItrH/qRk+84O0AgsO2J4mQXw+ZT
+XOlgZ0jYRQjM7BG7Z5g+/gA2XeFm2DP7ul1Awq5GYDjr4oFdScI+lU8f4D+S6Gg/VND82QAA
+AABJRU5ErkJggg=='
 ]
 
 { #category : 'private - contents' }
 OPFsmIcons class >> opFsmFinalStateIconContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmFinalState.png"
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA
-CXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH3gwREQUOTp4aAQAAABl0RVh0Q29tbWVudABD
-cmVhdGVkIHdpdGggR0lNUFeBDhcAAAClSURBVDjLrZPBDcMgDEWfes6dndiADTxEtmAHNugE
-uTAL19xDLx+JtolSFb70L9a3/bENfMMBESjAIRbFHDeIQAV2IAFeTIpVaU6xSZCABQjAUwyK
-JWm2q86rxBXIgIlZsSDNmxPXdW7JduLQuiLNiWvdd1m8Sv4ssignogm37pl75M5FQWvyGpb9
-UMCk9cDxYAKGnzA8xOE1Dh/SlFOe8pn++s4v54Jh4eRQWrEAAAAASUVORK5CYII='
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABh0lEQVR4nKWS71HCUBDE91Ug
+VsBZgaECYgdagVIBSQVgBWAFxAq0A0IFxAp8qUCsIP4ugQxx+OK4Mze7t3fZl39B/8TFADNL
+oFvK2VFRHzFG5wEGAWY2ghZN02SwQgg7SPRTyPs1ITmyR6BaWHfxlrqhMhYLncHMniStqU9m
+E7hFoFqYmQ+fJKWSDtSKk1MBTi4l5dSIKiUVMcYMVhtgPDPLexZntOVR1+hCHVK8Kd7kqDeu
+CakChozbc7Ou64B+dyvGmMA9rPMVY7wfj8cNATN0EfBk3e0nGCnDL4bPaPd6mFnGIQsOuUaX
+4suwk10K8PQc7V4P6wJWBAR0qV8B549QSrpi6M/bw8z20Df+6ZAZugiYsuFLPKDf0BW6UAc/
+IMF7QI/QG/SEgCpgtDAeg8Ejgztvxb9AP4X9M+6gNRXxtvSvXJzRK1AtrPuRShbGLOQsFDqD
+mc2ZLZnVzBKsFn2Aw7qQJYtzWCyXAvSpAP0LF2fIHoOAE4x3Ap3KUXlxsfMAFwP+gh8aL9sR
+knqMtgAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmInitialStateIcon [
 
-	^ self iconAt: #opFsmInitialStateIcon fromContents: self opFsmInitialStateIconContents
+	^ self iconAt: #opFsmInitialStateIcon fromContents: self opFsmInitialStateIconContents contents2x: self opFsmInitialStateIcon2xContents
+]
+
+{ #category : 'private - contents' }
+OPFsmIcons class >> opFsmInitialStateIcon2xContents [
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABCklEQVR4nO2TwW3DMBAEj5Vo
+U4GVDtyRlUoideQOIlUQqRJl7pGPAZNHfwgDHIC4BfTYEU9K1pgu0AW6wPsJCMzsxrme5zky
+LaW0Mu5mtuxgFSROGEnflE7EpyAz4/BFDBEWkPRD+UgsgsSKxCexSEhA0ky5X3sYJHwdEzFL
+UUBA+S+xGiQ+kNgtQ0Sg+u3/QaB4CxGB8O4fQaD4LRQFhmE4GS9zHEe2I/vQaS4gaWUFF2I1
+rGBjBdn1RQRmBG7EahBYEJiIT4kItP0NHb1wC5QX394JCTiq+BYo3ygfiUXCAo4CN0H5QvlE
+DFEl4AjMzAuuyFyYXrox7mY2U75bBYnTlC7QBbpAc4E/1lF8IeTemoEAAAAASUVORK5CYII='
 ]
 
 { #category : 'private - contents' }
 OPFsmIcons class >> opFsmInitialStateIconContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmInitialState.png"
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA
-CXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH3gwREQgUBlKdNgAAABl0RVh0Q29tbWVudABD
-cmVhdGVkIHdpdGggR0lNUFeBDhcAAAA0SURBVDjLY2AYBYQADxSTBSIZGBj+Q3EkJZpJNoQH
-i2YYxvAOE60CjyIvUCUQqRKNIwUAAFRhFQHiIcRQAAAAAElFTkSuQmCC'
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAnUlEQVR4nN2QQRHCMBBF/ypo
+HXRxEJSAFFACUkAJlRAUUBSE10smabjl1jfzZveyb9qYOtlrwEHSDQOuzHiNoA2GFQ4ppRfr
+iCWLmR1pRBX8CzwInFgbCDy5P7NmmsA0TR/GiA0EuI8H1oxhhbsvfMHA2kDgTcBVYFjhvb/g
+IF6dyMDMcPxlBAJRBYYNDpLuGHBlxgu3URsMu9hB4AeYvjsRcstn3QAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmRegularStateIcon [
 
-	^ self iconAt: #opFsmRegularStateIcon fromContents: self opFsmRegularStateIconContents
+	^ self iconAt: #opFsmRegularStateIcon fromContents: self opFsmRegularStateIconContents contents2x: self opFsmRegularStateIcon2xContents
+]
+
+{ #category : 'private - contents' }
+OPFsmIcons class >> opFsmRegularStateIcon2xContents [
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACfUlEQVR4nO2W4XHaQBCFVx04
+FfA6MK7AcgUmFQRXkHRgUUHSgXEHpgKOChAV5KggdHD57iAKEhghYY//+JvZ2eeZ3XfPOhmc
+2QfzGaBTAElD2j2VGz+GEGSQZZk3M29mzsxm3vuSfhZnBZCUm9ljCCG3MyCQM7MJQZy10BpA
+0lMIYWw9IMjUe/+AfJWMOoqkK9o8hDCkV2A6o5WUs22PDKnc6MzHK6pg3pnZV4Js6AecCrDE
+bIhMYLSijX3L/Wr7nkzZvaYn2HXe+zvkARl1gBqPHYN4n4V1QFKBxyMygcfUH7mOjKohXjgW
+58gEi50P/4ekX3h9RybwusPL2R7HAszD7m1nYcVCfKS9kVTid42Mfs43riKjKsT9MbxEJli4
+YaFE9kYtns0ABcOPyDg4Y3CEvBhJL/jeI6PvBN/CdjQDOAZvkQeDl6D6L7bAN7cdzQC/w/+P
+1zsGnb0B2nux8S3xvUEmagEGg0GgJRj8wuAGeTHiQ40Af5CJ9XpdnVuJyIcHkOQZHCBjgPe6
+ghW+Q2SiGcAxeIuMgxMGC3sD1OEl3B+cMThCXow6/BkOGVwiEwzfMFwie6MWz1qAiOrXUPuT
+6YP2vlXxW+CX2x7HAuQszJEJliYsFdYD9fkyikiasvgNmWCx8N5PkGcj6SceP5AJPJ7xGFuD
+jDqK9r7FIhiUtAdMYn8Vcee0p7B77BF2F+zldoRTAa5oDqMqRASzF1pJOTNbUZE4k9v2X7IR
+vYL5BW1EgA39gIw6iVS/ji5w+DMHj+0ErQEi4sU0s4Igt/RWOHhBK7z3zlrIqLPR9n5HVG5m
+VwSKjz4eGK9iQzkze+Hgkn4WnQK8B58B/gJo/XIwI4xt3wAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'private - contents' }
 OPFsmIcons class >> opFsmRegularStateIconContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmRegularState.png"
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA
-CXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH3gwREQMGFh81tQAAABl0RVh0Q29tbWVudABD
-cmVhdGVkIHdpdGggR0lNUFeBDhcAAACSSURBVDjLrdO9DcJADIbhR4QG6QbJEvQZAIpscHuk
-YpX02SEFy6SlCY1pgBDy80purE/32WebTxJqdBgiusglM9QY0SOjjMiRG0PzlSYE+YdBDk0z
-5VyZp3qvJP3hPFVJern3ltOjLnBDi/vCB464ijGVKyooMRxspMAZjxUtXHDa/Im7jHHzIu2y
-yrsc06pzfgKTTTJXZ7zJ7gAAAABJRU5ErkJggg=='
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABNElEQVR4nK2TgVHCQBBF9yoQ
+KuB3AFYAdCAVCB1oBYQKtAOwAtMBoQKlg0sFYAXnu0CiISTjjLyZP5vb/fmXSS7O/klrgKQx
+ZYQin977HbWBQzUkPYQQ1lz20G+OzrkFQSnXFbUASesQwhzjjmVi7IwiI5QwGzPbeO8XrAsc
+KtBp53cMKwyJXUFSDFnimeFJaVkVMBgMDgz2DCbWgaSMkGGe532WVgRImtDcEjAlILMOdOEt
+A55ovtDs0zzSakVSD+8B7zPe15sF1B7LOtCFtwiISIo7f9CcUluRtKXc4+tRzaEC/XzGxHu/
+otVA0jKEkOCZ4UlpmUMVkjYYHjFkxsExsz2KDFHCbMLsjZvndqYWEBFPQtlgvqNWcOMXZe7P
+O5c0AkrEy7LTEY7EnymzK7QG/JVvBzGtERmx3DsAAAAASUVORK5CYII='
 ]
 
 { #category : 'accessing - icons' }
 OPFsmIcons class >> opFsmTransitionIcon [
 
-	^ self iconAt: #opFsmTransitionIcon fromContents: self opFsmTransitionIconContents
+	^ self iconAt: #opFsmTransitionIcon fromContents: self opFsmTransitionIconContents contents2x: self opFsmTransitionIcon2xContents
+]
+
+{ #category : 'private - contents' }
+OPFsmIcons class >> opFsmTransitionIcon2xContents [
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABT0lEQVR4nO2V0U0CQRRFZyvQ
+T/+4JVgCdoCJRv+ECoQKoASsAArQRCvQErCD2Q6wgvG8yUIQFt2EJ/qxJ5ncyf7cs/Ngpwh/
+TCvQCrQCLgKSJimlcVEU0xjjiEeNcRHodDqJyCDxTAwQWZI/4iIgacoJ3LPNILEgLppIuAgY
+qsbANoNEDCFcIrEg9+ImYEjqIzFju2KJiJ3EXglXAUNSj5gjckIaJjFCYh5qcBcwJJ0TbxsS
+NpJBncQXAUl3FsGHU9YtEmfkiseyLK/JNQUro935/QrbJ/F/BAwhEYjgg43ghpfaHMETI7gi
+1xQsd8SPkOJXtiaR2X7zFe4C4m9I+YxtLqf4gxjWlRuuAmKEVXmmKu/GY3yIJI1TSpNQQXlJ
+9L4rNwrWwWj3MnonuvFYl9HWdfxC9GODcsNFQNVNSPkDxUMeNcZF4BBagVagFfgEufuUISSY
+umsAAAAASUVORK5CYII='
 ]
 
 { #category : 'private - contents' }
 OPFsmIcons class >> opFsmTransitionIconContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAAA
-CXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH3gwREQch13lF2gAAABl0RVh0Q29tbWVudABD
-cmVhdGVkIHdpdGggR0lNUFeBDhcAAABqSURBVDjLY2AYBcQCRlwSzCQY8p+BgeEdAwPDKUpc
-cICBgeEKAwODArKEBQkG/WBgYLBmYGCYwsDA0MDAwNDIwsDA4E+iN/5D2cEMDAyNpHolF2pA
-LkyAhQTNdxgYGJ7gixFCQGc0NWMHAKweDmH+UsOrAAAAAElFTkSuQmCC'
+
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAsklEQVR4nNWRwQnCQBBFZyrQ
+Ev7Jk4d04NqBdhAr0BLswFiB2ol2oB1MCXaw/gTCRiPOgoeQB8PPBP6DYVX+ZAQCAAVjYWZH
+Zo8cwS7GeFDVs5lt+OsN5bggSa4isqboyWzIEtQAKCk5UXLnumwljQDAXngnx2NKyZySyO8Z
+JdYVBPGZfBXkgHTCg2uw7gkeALYsVyzfuK7aco1yfoL0AhcWS/kgR1AwgplVzB6uwGN4wQsd
+jk4RUu3UUwAAAABJRU5ErkJggg=='
 ]

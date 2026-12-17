@@ -217,6 +217,25 @@ OPFsmThemeTest >> testSimulatorHighlightsUseDiagramThemeAndRefreshOnThemeChange 
 ]
 
 { #category : 'tests' }
+OPFsmThemeTest >> testSimulatorThemeSubscriptionOnUnopenedWindowIsWeak [
+
+	| simulator unopenedWindow subscriptions subscription |
+	simulator := OPFsmSimulator newApplication: OPApplication current.
+	[
+		unopenedWindow := simulator asWindow.
+		self assert: unopenedWindow presenter identicalTo: simulator.
+		subscriptions := OPDiagramTheme announcer subscriptions subscriptions select: [ :each | each subscriber == simulator ].
+		self assert: subscriptions size equals: 1.
+		subscription := subscriptions anyOne.
+		self assert: subscription class identicalTo: WeakAnnouncementSubscription.
+		self assert: subscription announcementClass identicalTo: OPThemeChanged.
+		self assert: subscription subscriber identicalTo: simulator.
+		self assert: subscription action class identicalTo: WeakMessageSend.
+		self assert: subscription action receiver identicalTo: simulator.
+		self assert: subscription action selector equals: #refreshTheme ] ensure: [ OPDiagramTheme announcer unsubscribe: simulator ]
+]
+
+{ #category : 'tests' }
 OPFsmThemeTest >> testVertexAdornmentsUseDiagramThemeAndRefreshLive [
 
 	| lightTheme darkTheme fsmModel stateModel project projectController diagramController canvas diagram stateController stateShape selectable |

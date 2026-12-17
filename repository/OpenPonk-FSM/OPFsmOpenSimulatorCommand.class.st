@@ -11,11 +11,9 @@ Class {
 
 { #category : 'activation' }
 OPFsmOpenSimulatorCommand class >> modelMenuActivation [
+
 	<classAnnotation>
-	^ OPModelMenuActivation
-		byItemOf: OPModelBasicMenuGroup
-		order: 10
-		for: OPEditor
+	^ OPModelMenuActivation byItemOf: OPModelBasicMenuGroup order: 30 for: OPEditor
 ]
 
 { #category : 'accessing' }

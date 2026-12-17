@@ -9,6 +9,42 @@ Class {
 	#tag : 'Serialization'
 }
 
+{ #category : 'exporting' }
+OPFsmGraphML class >> exportPackage: aModel [
+
+	| baseName |
+	baseName := aModel name.
+	(baseName isNil or: [ baseName trimBoth isEmpty ]) ifTrue: [ baseName := 'export' ].
+	OPExportFileDialog
+		exportBlock: [ self new export: aModel ]
+		defaultFileName: (FileNameSanitizer sanitize: baseName trimBoth) , '.graphml'
+		extensions: #( graphml xml )
+		named: 'GraphML files'
+		title: 'Choose a GraphML file to export to'
+]
+
+{ #category : 'importing' }
+OPFsmGraphML class >> importToModel: aModel inEditor: anEditor [
+	"Imports GraphML model data into aModel and refreshes the diagram controller and layout in anEditor."
+
+	(StOpenFilePresenter newApplication: OPApplication current)
+		title: 'Choose a GraphML file to import from';
+		okAction: [ :file |
+				self new import: file into: aModel.
+				InformativeNotification signal: 'Imported from ' , file fullName.
+				self updateModelAfterImport: anEditor ];
+		extensions: #( graphml xml ) named: 'GraphML files';
+		open
+]
+
+{ #category : 'importing' }
+OPFsmGraphML class >> updateModelAfterImport: anEditor [
+
+	anEditor workbench projectTree refresh.
+	anEditor diagramController showAllElements.
+	anEditor diagramController layouter defaultLayout
+]
+
 { #category : 'export' }
 OPFsmGraphML >> export: aModel [
 	^ (MustacheTemplate on: self template)
@@ -28,13 +64,18 @@ OPFsmGraphML >> export: aModel [
 { #category : 'import' }
 OPFsmGraphML >> import: aXml [
 
-	| model doc graph graphData node nodeData edge edgeData nodes |
+	^ self import: aXml into: OPFsm new
+]
+
+{ #category : 'import' }
+OPFsmGraphML >> import: aXml into: aModel [
+
+	| doc graph graphData node nodeData edge edgeData nodes |
 	doc := XMLDOMParser parse: aXml.
 	graph := (doc root / #graph) first.
 	graphData := (graph / #data collect: [ :each | (each attributeAt: #key) -> each stringValue ]) asDictionary.
-	model := OPFsm new.
-	model uuid: (UUID fromString: (graph attributeAt: #id)).
-	model name: (graphData at: #name).
+	aModel uuid: (UUID fromString: (graph attributeAt: #id)).
+	aModel name: (graphData at: #name).
 	nodes := Dictionary new.
 	graph / #node do: [ :each |
 			nodeData := (each / #data collect: [ :data | (data attributeAt: #key) -> data stringValue ]) asDictionary.
@@ -42,7 +83,7 @@ OPFsmGraphML >> import: aXml [
 			node uuid: (UUID fromString: (each attributeAt: #id)).
 			node name: (nodeData at: #name).
 			nodes at: node uuid put: node.
-			model add: node ].
+			aModel add: node ].
 	graph / #edge do: [ :each |
 			edgeData := (each / #data collect: [ :data | (data attributeAt: #key) -> data stringValue ]) asDictionary.
 			(edge := OPFsmTransition new)
@@ -54,8 +95,8 @@ OPFsmGraphML >> import: aXml [
 						 receiver: edge;
 						 source: (edgeData at: #matchBlock);
 						 evaluate).
-			model add: edge ].
-	^ model
+			aModel add: edge ].
+	^ aModel
 ]
 
 { #category : 'import' }

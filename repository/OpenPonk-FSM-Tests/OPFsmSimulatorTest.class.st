@@ -145,7 +145,7 @@ OPFsmSimulatorTest >> testOpenSimulatorCommandActivationAndExecution [
 	| activation mockWorkbench editor command openedWindows simulatorWindow |
 	activation := OPFsmOpenSimulatorCommand modelMenuActivation.
 	self assert: activation menuGroup identicalTo: OPModelBasicMenuGroup.
-	self assert: activation menuItemOrder equals: 10.
+	self assert: activation menuItemOrder equals: 30.
 
 	mockWorkbench := Mock new.
 	mockWorkbench stub projectController willReturn: projectController.

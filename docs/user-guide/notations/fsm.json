@@ -1,0 +1,9 @@
+{
+    "id":  "fsm",
+    "title":  "FSM Diagram",
+    "file":  "notations/fsm.md",
+    "pluginClass":  "OPFsmPlugin",
+    "parent":  "notations",
+    "order":  80,
+    "description":  "Finite state machines with interactive input simulation and GraphML export/import."
+}

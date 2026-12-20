@@ -10,6 +10,51 @@ Class {
 }
 
 { #category : 'tests' }
+OPFsmViewModelTest >> testRelatedElementsAndVertexDependentElementsPreserveOrderAndDeduplicateSelfLoops [
+
+	| fsm stateA stateB transitionIn1 transitionIn2 selfLoop transitionOut1 transitionOut2 stateViewModel expectedOrder |
+	fsm := OPFsm named: 'Machine'.
+	stateA := OPFsmState named: 'A'.
+	stateB := OPFsmState named: 'B'.
+	transitionIn1 := (stateB => stateA)
+		                 name: 'in1';
+		                 yourself.
+	transitionIn2 := (stateB => stateA)
+		                 name: 'in2';
+		                 yourself.
+	selfLoop := (stateA => stateA)
+		            name: 'loop';
+		            yourself.
+	transitionOut1 := (stateA => stateB)
+		                  name: 'out1';
+		                  yourself.
+	transitionOut2 := (stateA => stateB)
+		                  name: 'out2';
+		                  yourself.
+	fsm addAll: {
+			stateA.
+			stateB.
+			transitionIn1.
+			transitionIn2.
+			selfLoop.
+			transitionOut1.
+			transitionOut2 }.
+
+	expectedOrder := {
+		                 transitionIn1.
+		                 transitionIn2.
+		                 selfLoop.
+		                 transitionOut1.
+		                 transitionOut2 }.
+	self assert: stateA relatedElements isSequenceable description: 'FSM vertex relatedElements must be sequenceable'.
+	self assert: stateA relatedElements asArray equals: expectedOrder.
+
+	stateViewModel := OPFsmStateViewModel new model: stateA.
+	self assert: stateViewModel dependentElements isSequenceable description: 'FSM vertex dependentElements must be sequenceable'.
+	self assert: stateViewModel dependentElements asArray equals: expectedOrder
+]
+
+{ #category : 'tests' }
 OPFsmViewModelTest >> testSelfLoopTransitionIsNotDuplicatedInChildrenModels [
 
 	| fsm state selfLoop stateViewModel children |

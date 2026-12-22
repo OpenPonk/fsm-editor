@@ -133,7 +133,11 @@ OPFsmSimulator >> highlightColorForRole: aRoleSymbol [
 { #category : 'accessing' }
 OPFsmSimulator >> highlighter [
 
-	^ highlighter ifNil: [ highlighter := OPDiagramHighlighter on: diagramController ]
+	^ highlighter ifNil: [
+			  highlighter := OPDiagramHighlighter
+				                 on: diagramController
+				                 layer: #simulationState
+				                 priority: OPDiagramHighlighter simulationStatePriority ]
 ]
 
 { #category : 'initialization' }

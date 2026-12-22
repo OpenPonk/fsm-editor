@@ -71,13 +71,11 @@ OPFsmAbstractStateShape >> showAdornmentsOn: aShape [
 ]
 
 { #category : 'rendering' }
-OPFsmAbstractStateShape >> updateRenderFromTheme [
+OPFsmAbstractStateShape >> updateOwnRenderFromTheme [
 
-	self isRendered ifFalse: [ ^ self ].
 	self updateShapeColorsFromTheme.
 	adornmentBuilder ifNotNil: [ self showAdornmentsOn: self roassalShape ].
-	super updateRenderFromTheme.
-	self roassalShape signalUpdate
+	super updateOwnRenderFromTheme
 ]
 
 { #category : 'rendering' }

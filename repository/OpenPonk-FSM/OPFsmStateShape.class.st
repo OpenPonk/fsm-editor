@@ -75,13 +75,6 @@ OPFsmStateShape >> selectableInteraction [
 { #category : 'rendering' }
 OPFsmStateShape >> updateBorderColorFromTheme [
 
-	self roassalShape propertyAt: OPRSSelectable ifPresent: [ :selectable |
-			| key |
-			key := selectable copyKey , 'border'.
-			self roassalShape properties at: key ifPresent: [ :savedBorders |
-					savedBorders do: [ :eachBorder | eachBorder color: self diagramTheme inkColor ].
-					self roassalShape borderColor: self diagramTheme selectionColor.
-					^ self ] ].
 	self roassalShape borderColor: self diagramTheme inkColor
 ]
 

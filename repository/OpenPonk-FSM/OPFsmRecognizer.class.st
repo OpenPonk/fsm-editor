@@ -70,11 +70,20 @@ OPFsmRecognizer >> goTo: aPlace [
 	self announce: (OPFsmRecognizerEnter place: current)
 ]
 
+{ #category : 'initialization' }
+OPFsmRecognizer >> initialize [
+
+	super initialize.
+	self reset
+]
+
 { #category : 'stepping' }
 OPFsmRecognizer >> input: aCollection startingAt: aState [
+
 	self reset.
+	canContinue := true.
 	aCollection reverseDo: [ :each | input push: each ].
-	self goTo: aState outgoing anyOne target	"skip the initial state"
+	self goTo: aState outgoing anyOne target "skip the initial state"
 ]
 
 { #category : 'accessing' }
@@ -111,10 +120,7 @@ OPFsmRecognizer >> next [
 { #category : 'stepping' }
 OPFsmRecognizer >> nextUpToEnd [
 
-	[ canContinue ] whileTrue: [ 
-		self next.
-		100 milliseconds wait.
-		self currentWorld doOneCycle ]
+	[ canContinue ] whileTrue: [ self next ]
 ]
 
 { #category : 'initialization' }
@@ -124,8 +130,14 @@ OPFsmRecognizer >> reset [
 	consumed := Stack new.
 	input := Stack new.
 	current := nil.
-	canContinue := true.
+	canContinue := false.
 	hasFailed := false
+]
+
+{ #category : 'stepping' }
+OPFsmRecognizer >> stop [
+
+	canContinue := false
 ]
 
 { #category : 'private' }

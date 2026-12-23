@@ -245,6 +245,28 @@ OPFsmRecognizerTest >> testRecognizerEventAccessors [
 ]
 
 { #category : 'tests' }
+OPFsmRecognizerTest >> testStopHaltsRecognizerAndNextUpToEndRunsSynchronously [
+
+	| initialDivisibility zeroState |
+	self deny: recognizer canContinue description: 'Fresh recognizer must not report canContinue before input is configured'.
+
+	initialDivisibility := self initialStateOf: divisibilityModel.
+	zeroState := self stateNamed: '%3=0' in: divisibilityModel.
+	recognizer input: '11' startingAt: initialDivisibility.
+	self assert: recognizer canContinue description: 'Configured recognizer must report canContinue'.
+
+	recognizer stop.
+	self deny: recognizer canContinue description: 'Stop must prevent recognizer from continuing'.
+
+	recordedEvents removeAll.
+	recognizer input: '11' startingAt: initialDivisibility.
+	recognizer nextUpToEnd.
+	self assert: recordedEvents last class identicalTo: OPFsmRecognizerSuccess.
+	self assert: recordedEvents last place identicalTo: zeroState.
+	self deny: recognizer canContinue description: 'Completed synchronous run must leave canContinue false'
+]
+
+{ #category : 'tests' }
 OPFsmRecognizerTest >> testTransitionFailureFromFinalStateAtEndOfInput [
 
 	| initialDivisibility zeroState initialDecimal stateC |

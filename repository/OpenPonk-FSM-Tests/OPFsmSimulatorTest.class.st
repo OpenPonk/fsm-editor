@@ -33,7 +33,7 @@ OPFsmSimulatorTest >> setUp [
 	diagramController model: model.
 	diagramController showAllElements.
 	simulator := OPFsmSimulator newApplication: SpApplication defaultApplication.
-	simulator instVarNamed: #diagramController put: diagramController.
+	simulator diagramController: diagramController.
 	simulator build
 ]
 
@@ -41,6 +41,8 @@ OPFsmSimulatorTest >> setUp [
 OPFsmSimulatorTest >> tearDown [
 
 	| currentWindows |
+	OPSimulationRegistry default closeAll.
+	simulator ifNotNil: [ simulator closed ].
 	simulator := nil.
 	diagramController := nil.
 	projectController := nil.
@@ -103,6 +105,47 @@ OPFsmSimulatorTest >> testFailureMidInputDisablesNextAndRunButtons [
 ]
 
 { #category : 'tests' }
+OPFsmSimulatorTest >> testIdleGuardsReopenAndResetFallbackOnBrokenPreconditions [
+
+	| initialState unattachedSimulator abortMessages openedSimulator |
+	self assert: simulator staleLabel label equals: 'Model changed — restart or stop to continue'.
+
+	"Idle action guards and queued stepForward ticks must remain harmless no-ops"
+	simulator backAction.
+	simulator nextAction.
+	simulator runAction.
+	simulator stepForward.
+	simulator resetAction.
+	self deny: simulator stopButton isEnabled description: 'Idle reset must keep simulator stopped'.
+
+	unattachedSimulator := OPFsmSimulator new.
+	self assert: unattachedSimulator diagramTheme equals: OPDiagramTheme current.
+
+	"Resetting a started simulator whose initial state was deleted falls back cleanly to stopAction"
+	simulator input text: '1, 1'.
+	simulator startAction.
+	initialState := model states detect: #isInitial.
+	model remove: initialState.
+	self assert: simulator isStale description: 'Removing initial state must mark started simulator stale'.
+	abortMessages := OrderedCollection new.
+	(UIManager default stub abort: Any) will: [ :message | abortMessages add: message ].
+	[ simulator resetAction ] ensure: [ UIManager default recoverFromGHMutation ].
+	self assert: abortMessages asArray equals: #( 'No initial state has been defined.' ).
+	self deny: simulator stopButton isEnabled description: 'Failed preconditions on reset must stop simulator cleanly'.
+	self deny: simulator isStale description: 'Reset fallback to stop must clear stale state'.
+
+	"Calling open on an already open simulator focuses it without error"
+	openedSimulator := OPFsmSimulator newApplication: OPApplication current.
+	openedSimulator diagramController: diagramController.
+	[
+		openedSimulator open.
+		self assert: openedSimulator isOpen description: 'Simulator must report open after first open'.
+		openedSimulator open.
+		self assert: openedSimulator isOpen description: 'Re-calling open on already open simulator must keep it open' ] ensure: [
+		openedSimulator close ]
+]
+
+{ #category : 'tests' }
 OPFsmSimulatorTest >> testInitialStateAndInputReactivity [
 
 	self assert: simulator inputLabel label equals: 'Input:'.
@@ -140,6 +183,115 @@ OPFsmSimulatorTest >> testInputDataParsingWithAndWithoutSeparator [
 ]
 
 { #category : 'tests' }
+OPFsmSimulatorTest >> testModelChangesMarkStartedSimulatorStaleWhileLayoutAndOtherModelEditsDoNot [
+
+	| otherModel otherViewModel modelViewModel zeroState zeroShape nonModelCommand window |
+	otherModel := OPFsm named: 'Other Automaton'.
+	project addModel: otherModel.
+	otherViewModel := projectController viewModelRegistry viewModelFor: otherModel.
+	modelViewModel := projectController viewModelRegistry viewModelFor: model.
+	zeroState := model states detect: [ :eachState | eachState name = '%3=0' ].
+	zeroShape := diagramController roassalShapeForModel: zeroState.
+
+	simulator diagramController: diagramController.
+	window := simulator asWindow.
+	[ "Idle rename updates window title without marking stale"
+		projectController undoManager execute: (OPPropertyChangeCommand
+				 viewModel: modelViewModel
+				 selector: #name:
+				 oldValue: 'Divisibility'
+				 newValue: 'Renamed Divisibility').
+		self assert: window title equals: 'FSM Simulation — Renamed Divisibility'.
+		self deny: simulator isStale description: 'Idle simulator must not become stale on model edits'.
+
+		simulator input text: '1, 1'.
+		simulator startAction.
+		simulator nextAction.
+		self deny: simulator isStale description: 'Started simulator must begin fresh'.
+
+		"Non-model command and other-model edit must not invalidate active run"
+		nonModelCommand := Mock new.
+		(nonModelCommand stub affectsRootModel: Any) willReturn: false.
+		nonModelCommand stub execute willReturn: nil.
+		projectController undoManager execute: nonModelCommand.
+		projectController undoManager execute: (OPPropertyChangeCommand
+				 viewModel: otherViewModel
+				 selector: #name:
+				 oldValue: 'Other Automaton'
+				 newValue: 'Changed Other').
+		self deny: simulator isStale description: 'Layout and unrelated model edits must not mark FSM simulator stale'.
+
+		"Model edit while started stops run, clears highlights, disables stepping, and shows stale state"
+		projectController undoManager execute: (OPPropertyChangeCommand
+				 viewModel: modelViewModel
+				 selector: #name:
+				 oldValue: 'Renamed Divisibility'
+				 newValue: 'Edited Divisibility').
+		self assert: simulator isStale description: 'Root model edit while started must mark FSM simulator stale'.
+		self assert: window title equals: 'FSM Simulation — Edited Divisibility'.
+		self assert: zeroShape borderColor equals: simulator diagramTheme inkColor.
+		self deny: simulator nextButton isEnabled description: 'Next must be disabled while stale'.
+		self deny: simulator backButton isEnabled description: 'Back must be disabled while stale'.
+		self deny: simulator runButton isEnabled description: 'Play must be disabled while stale'.
+		self assert: simulator stopButton isEnabled description: 'Stop must stay enabled while stale'.
+		self assert: simulator restartButton isEnabled description: 'Restart must be available while stale'.
+
+		"Restart clears stale state and resumes cleanly from updated model"
+		simulator restartButton click.
+		self deny: simulator isStale description: 'Restart must clear stale state'.
+		self assert: simulator nextButton isEnabled description: 'Restart must re-enable Next'.
+		self assert: zeroShape borderColor equals: simulator diagramTheme warningColor.
+
+		"Direct non-undo model replacement (e.g., GraphML import) also marks stale; Stop clears stale state"
+		model announce: (OPModelContentReplaced model: model).
+		self assert: simulator isStale description: 'Direct model content replacement must mark started simulator stale'.
+		simulator stopButton click.
+		self deny: simulator isStale description: 'Stop must clear stale state'.
+		self assert: simulator input isEnabled description: 'Stop must re-enable input field' ] ensure: [
+		window isOpen ifTrue: [ window close ] ]
+]
+
+{ #category : 'tests' }
+OPFsmSimulatorTest >> testOpenOnDeduplicatesWindowAndClosesOnEditorClosed [
+
+	| workbenchAnnouncer matchingEditor otherEditor firstSimulator secondSimulator zeroState zeroShape |
+	workbenchAnnouncer := Announcer new.
+	matchingEditor := Mock new.
+	matchingEditor stub application willReturn: OPApplication current.
+	otherEditor := Object new.
+	diagramController
+		editor: matchingEditor;
+		workbenchAnnouncer: workbenchAnnouncer.
+	zeroState := model states detect: [ :eachState | eachState name = '%3=0' ].
+	zeroShape := diagramController roassalShapeForModel: zeroState.
+
+	firstSimulator := OPFsmSimulator openOn: diagramController.
+	[
+		secondSimulator := OPFsmSimulator openOn: diagramController.
+		self assert: secondSimulator identicalTo: firstSimulator.
+		self assert: firstSimulator isOpen description: 'Opened simulator must report open'.
+		self assert: firstSimulator window title equals: 'FSM Simulation — Divisibility By Three'.
+
+		firstSimulator input text: '1, 1'.
+		firstSimulator startAction.
+		self assert: zeroShape borderColor equals: firstSimulator diagramTheme warningColor.
+
+		workbenchAnnouncer announce: (OPEditorClosed new
+				 editor: otherEditor;
+				 yourself).
+		self assert: firstSimulator isOpen description: 'Closing an unrelated editor must keep FSM simulator open'.
+
+		workbenchAnnouncer announce: (OPEditorClosed new
+				 editor: matchingEditor;
+				 yourself).
+		self deny: firstSimulator isOpen description: 'Closing the owning editor must close FSM simulator'.
+		self assert: zeroShape borderColor equals: firstSimulator diagramTheme inkColor.
+		self assert: (OPSimulationRegistry default guiFor: diagramController ifAbsent: [ nil ]) identicalTo: nil ] ensure: [
+			firstSimulator close.
+			OPSimulationRegistry default unregister: firstSimulator ]
+]
+
+{ #category : 'tests' }
 OPFsmSimulatorTest >> testOpenSimulatorCommandActivationAndExecution [
 
 	| activation mockWorkbench editor command openedWindows simulatorWindow |
@@ -163,7 +315,58 @@ OPFsmSimulatorTest >> testOpenSimulatorCommandActivationAndExecution [
 		                 existingWindows.
 	self assert: openedWindows size equals: 1.
 	simulatorWindow := openedWindows anyOne.
-	self assert: simulatorWindow label equals: 'Finite State Machine Simulator'
+	self assert: simulatorWindow label equals: 'FSM Simulation — Divisibility By Three'
+]
+
+{ #category : 'tests' }
+OPFsmSimulatorTest >> testPlayPauseToggleStepDelayAndStopHighlightCleanup [
+
+	| zeroState zeroShape waitingSemaphore completedSemaphore |
+	zeroState := model states detect: [ :eachState | eachState name = '%3=0' ].
+	zeroShape := diagramController roassalShapeForModel: zeroState.
+	simulator uiDispatcher: [ :aBlock | aBlock value ].
+
+	self assert: simulator delayDropList selectedItem value equals: 100.
+	simulator delayDropList selectItem: (simulator delayDropList items detect: [ :each | each value = 500 ]).
+	self assert: simulator playbackRunner delay equals: 500.
+
+	simulator input text: '1, 1'.
+	simulator startButton click.
+	self assert: simulator runButton label equals: 'Play'.
+	self assert: zeroShape borderColor equals: simulator diagramTheme warningColor.
+
+	waitingSemaphore := Semaphore new.
+	simulator playbackRunner stepCycleWaiter: [ :elapsedMs :delayMs :waitSemaphore |
+			waitingSemaphore signal.
+			waitSemaphore waitTimeoutMilliseconds: 5000 ].
+	simulator runButton click.
+	self deny: (waitingSemaphore waitTimeoutSeconds: 2) description: 'Play must start background stepping'.
+	self assert: simulator runButton label equals: 'Pause'.
+	self deny: simulator nextButton isEnabled description: 'Next must be disabled while playing'.
+	self deny: simulator backButton isEnabled description: 'Back must be disabled while playing'.
+
+	simulator runButton click.
+	self deny: simulator playbackRunner isRunning description: 'Clicking Pause must halt playback immediately'.
+	self assert: simulator runButton label equals: 'Play'.
+	self assert: simulator nextButton isEnabled description: 'Pausing mid-run must re-enable Next'.
+	self assert: simulator backButton isEnabled description: 'Pausing after a step must enable Back'.
+
+	completedSemaphore := Semaphore new.
+	simulator playbackRunner
+		stepCycleWaiter: [ :elapsedMs :delayMs :waitSemaphore |  ];
+		onStopped: [ :delayMs :maxSteps |
+				simulator handlePlaybackStopped.
+				completedSemaphore signal ].
+	simulator runButton click.
+	self deny: (completedSemaphore waitTimeoutSeconds: 2) description: 'Resuming Play must run to completion'.
+	self assert: zeroShape borderColor equals: simulator diagramTheme successColor.
+	self assert: simulator runButton label equals: 'Play'.
+	self deny: simulator runButton isEnabled description: 'Play must be disabled after completion'.
+
+	simulator stopButton click.
+	self assert: zeroShape borderColor equals: simulator diagramTheme inkColor.
+	self deny: simulator recognizer canContinue description: 'Stop must stop the recognizer'.
+	self assertEmpty: simulator letterPanel adapter widget submorphs
 ]
 
 { #category : 'tests' }
@@ -223,6 +426,8 @@ OPFsmSimulatorTest >> testSimulationIgnoresHiddenDiagramElements [
 	self assert: zeroShape borderColor equals: diagramTheme successColor.
 
 	simulator resetAction.
+	self assert: zeroShape borderColor equals: diagramTheme warningColor.
+	simulator stopAction.
 	self assert: zeroShape borderColor equals: diagramTheme inkColor
 ]
 
@@ -255,17 +460,20 @@ OPFsmSimulatorTest >> testSuccessfulStepByStepSimulationResetStopAndCompletedRun
 	self assert: boxes first borderColor equals: boxTheme successColor.
 	self assert: boxes second borderColor equals: boxTheme successColor.
 	self deny: simulator nextButton isEnabled description: 'Next button must be disabled after reaching success'.
-	self deny: simulator runButton isEnabled description: 'Run button must be disabled after reaching success'.
+	self deny: simulator runButton isEnabled description: 'Play button must be disabled after reaching success'.
 
 	simulator runButton performAction.
-	self deny: simulator nextButton isEnabled description: 'Run action on completed recognizer must keep next disabled'.
-	self deny: simulator backButton isEnabled description: 'Run action on completed recognizer must disable back without stepping'.
-	self deny: simulator runButton isEnabled description: 'Run action on completed recognizer must keep run disabled'.
+	self deny: simulator nextButton isEnabled description: 'Play action on completed recognizer must keep next disabled'.
+	self assert: simulator backButton isEnabled description: 'Play action on completed recognizer must keep back enabled'.
+	self deny: simulator runButton isEnabled description: 'Play action on completed recognizer must keep play disabled'.
 
 	simulator resetButton click.
-	self assert: zeroShape borderColor equals: diagramTheme inkColor.
+	self assert: zeroShape borderColor equals: diagramTheme warningColor.
+	self deny: simulator backButton isEnabled description: 'Reset must return to starting step with back disabled'.
+	self assert: simulator nextButton isEnabled description: 'Reset must re-enable next'.
 
 	simulator stopButton click.
+	self assert: zeroShape borderColor equals: diagramTheme inkColor.
 	self assert: simulator input isEnabled description: 'Stop action must re-enable input field'.
 	self assert: simulator separatorInput isEnabled description: 'Stop action must re-enable separator field'.
 	self assert: simulator startButton isEnabled description: 'Stop action must re-enable start button'.

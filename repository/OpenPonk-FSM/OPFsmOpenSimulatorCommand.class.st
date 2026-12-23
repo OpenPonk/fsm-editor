@@ -31,5 +31,6 @@ OPFsmOpenSimulatorCommand >> defaultMenuItemName [
 { #category : 'execution' }
 OPFsmOpenSimulatorCommand >> execute [
 	"Opens the FSM simulator on the active diagram controller."
-	OPFsmSimulator new openOn: self diagramController
+
+	OPFsmSimulator openOn: self diagramController
 ]

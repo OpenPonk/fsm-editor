@@ -56,6 +56,45 @@ OPFsmSimulatorTest >> tearDown [
 ]
 
 { #category : 'tests' }
+OPFsmSimulatorTest >> testAsyncDeferredPlayFinishesImmediatelyWithoutEnteringStepDelayWait [
+
+	| deferredQueue queuedSemaphore enteredDelayWait |
+	deferredQueue := OrderedCollection new.
+	queuedSemaphore := Semaphore new.
+	enteredDelayWait := false.
+	simulator uiDispatcher: [ :aBlock |
+			deferredQueue addLast: aBlock.
+			queuedSemaphore signal ].
+	simulator playbackRunner
+		delay: 5000;
+		stepCycleWaiter: [ :elapsedMs :delayMs :waitSemaphore |
+				enteredDelayWait := true.
+				waitSemaphore waitTimeoutMilliseconds: 5000 ].
+	[
+		simulator input text: '0'.
+		simulator startButton click.
+		simulator nextButton click.
+		simulator nextButton click.
+		self assert: simulator recognizer canContinue description: 'One final recognition step must remain before Play'.
+
+		simulator runButton click.
+		self deny: (queuedSemaphore waitTimeoutSeconds: 2) description: 'Play must queue the final step on the UI dispatcher'.
+		deferredQueue removeFirst value.
+		self deny: simulator recognizer canContinue description: 'Executing the final deferred step must finish recognition'.
+
+		self
+			deny: (queuedSemaphore waitTimeoutMilliseconds: 300)
+			description: 'Playback must dispatch stopped notification immediately after the final step without waiting for delay'.
+		[ deferredQueue isNotEmpty ] whileTrue: [ deferredQueue removeFirst value ].
+
+		self deny: enteredDelayWait description: 'Final step completion must not enter the step delay wait'.
+		self deny: simulator playbackRunner isRunning description: 'Playback runner must stop immediately after final step'.
+		self assert: simulator runButton label equals: 'Play'.
+		self assert: simulator backButton isEnabled description: 'Back button must re-enable immediately after final step' ] ensure: [
+		simulator playbackRunner stop ]
+]
+
+{ #category : 'tests' }
 OPFsmSimulatorTest >> testBackAfterSingleSymbolFailureRestoresButtonsAndTerminalBox [
 
 	| zeroState zeroShape firstBox diagramTheme boxTheme |

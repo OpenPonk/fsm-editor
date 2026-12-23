@@ -270,7 +270,7 @@ OPFsmSimulator >> initialize [
 	uiDispatcher := [ :aBlock | UIManager default defer: aBlock ].
 	playbackRunner := OPSimulationPlaybackRunner new
 		                  delay: 100;
-		                  stepRunner: [ :aBlock | self dispatchToUI: aBlock ];
+		                  stepDispatcher: [ :aBlock | self dispatchToUI: aBlock ];
 		                  canContinue: [ isStarted and: [ isStale not and: [ recognizer canContinue ] ] ];
 		                  onStep: [ self stepForward ];
 		                  onStarted: [ :delayMs :maxSteps | self handlePlaybackStarted ];

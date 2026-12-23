@@ -18,9 +18,10 @@ The **FSM Diagram** (Finite State Machine) lets you model deterministic and nond
 ## Notation-Specific Tools and Workflows
 
 - **Interactive Simulator:**
-  - Click **Model → Open Simulator** to open the **Finite State Machine Simulator**.
-  - Enter an input sequence in **Input:** (use **Separated by:** for multi-character tokens; default `,`), then click **Start**.
-  - Step through recognition with **Next**, **Back**, **Run**, **Stop**, and **Reset**. Active states and transitions highlight live on the diagram, and the terminal bar shows which tokens have been consumed.
+  - Click **Model → Open Simulator** to open the **FSM Simulation** window for the active diagram (re-clicking activates the existing simulator window, and closing the diagram editor closes the simulator automatically).
+  - Enter an input sequence in **Input:** (use **Separated by:** for multi-character tokens; default `,`), choose a playback **Step delay:** (`0.1 s` to `5 s`), and click **Start**.
+  - Step through recognition with **Next**, **Back**, **Play** / **Pause**, **Reset** (restarts from the initial state), and **Stop** (ends the run, clears highlights, and unlocks input editing). Active states and transitions highlight live on the diagram, and the terminal bar shows which tokens have been consumed.
+  - Editing or undoing changes to the FSM while a run is started pauses playback, clears highlights, and shows a **Model changed** banner with a **Restart** button until you click **Restart** or **Stop** (layout and style changes do not interrupt the run).
 - **GraphML Export and Import:**
   - Click **Model → Export as GraphML...** to save the automaton to a `.graphml` (or `.xml`) file.
   - Click **Model → Import from GraphML...** to import an FSM from GraphML into the active editor; OpenPonk refreshes the **Project Tree**, displays all imported elements, and applies the default layout.

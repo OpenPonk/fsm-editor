@@ -12,7 +12,7 @@ Class {
 { #category : 'accessing' }
 OPFsmModelSerializer class >> exportVersion [
 
-	^ 1
+	^ 2
 ]
 
 { #category : 'accessing' }

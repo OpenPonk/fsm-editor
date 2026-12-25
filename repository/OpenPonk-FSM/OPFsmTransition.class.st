@@ -6,7 +6,8 @@ Class {
 	#name : 'OPFsmTransition',
 	#superclass : 'OPDirectedAssociation',
 	#instVars : [
-		'matchBlock'
+		'matchBlock',
+		'matchRegex'
 	],
 	#category : 'OpenPonk-FSM-Models',
 	#package : 'OpenPonk-FSM',
@@ -25,6 +26,12 @@ OPFsmTransition >> asTransition [
 	^ self
 ]
 
+{ #category : 'initialization' }
+OPFsmTransition >> defaultMatchBlock [
+
+	^ [ :aValue | (self name splitOn: ',') includes: aValue asString ]
+]
+
 { #category : 'removing' }
 OPFsmTransition >> detach [
 	super detach.
@@ -34,8 +41,9 @@ OPFsmTransition >> detach [
 
 { #category : 'initialization' }
 OPFsmTransition >> initialize [
+
 	super initialize.
-	matchBlock := [ :aValue | (self name splitOn: ',') includes: aValue asString ]
+	matchBlock := self defaultMatchBlock
 ]
 
 { #category : 'testing' }
@@ -55,7 +63,30 @@ OPFsmTransition >> matchBlock [
 
 { #category : 'accessing' }
 OPFsmTransition >> matchBlock: aOneArgBlock [
+
+	matchRegex := nil.
 	matchBlock := aOneArgBlock.
+	self changed
+]
+
+{ #category : 'accessing' }
+OPFsmTransition >> matchRegex [
+
+	^ matchRegex
+]
+
+{ #category : 'accessing' }
+OPFsmTransition >> matchRegex: aRegexString [
+
+	| compiledRegex |
+	(aRegexString isNil or: [ aRegexString isEmpty ]) ifTrue: [
+			matchRegex := nil.
+			matchBlock := self defaultMatchBlock.
+			self changed.
+			^ self ].
+	compiledRegex := aRegexString asRegex.
+	matchRegex := aRegexString.
+	matchBlock := [ :aValue | compiledRegex matches: aValue asString ].
 	self changed
 ]
 

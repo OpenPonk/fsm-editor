@@ -22,7 +22,7 @@ OPFsmExamples class >> emptyModel [
 OPFsmExamples class >> exampleDecimal [
 
 	<script: 'self exampleDecimal inspect'>
-	| fsm initial z b c d k isDigit |
+	| fsm initial z b c d k |
 	fsm := OPFsm named: 'Decimal number'.
 	initial := OPFsmInitialState new.
 	z := OPFsmState named: 'Z'.
@@ -51,10 +51,7 @@ OPFsmExamples class >> exampleDecimal [
 			(d => k name: 'd').
 			(k => k name: 'd') }.
 
-	isDigit := [ :aValue | '^[0-9]$' asRegex matches: aValue ].
-	fsm transitions
-		select: [ :each | each name = 'd' ]
-		thenDo: [ :each | each matchBlock: isDigit ].
+	fsm transitions select: [ :each | each name = 'd' ] thenDo: [ :each | each matchRegex: '^[0-9]$' ].
 	^ fsm
 ]
 

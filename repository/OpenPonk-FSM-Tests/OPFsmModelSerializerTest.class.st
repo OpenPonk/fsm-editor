@@ -33,17 +33,27 @@ OPFsmModelSerializerTest >> tearDown [
 { #category : 'tests' }
 OPFsmModelSerializerTest >> testMetadataAndFormatIdentifiers [
 
-	| matchingInfo mismatchedFormatInfo mismatchedVersionInfo deprecatedInfo |
+	| matchingInfo v1Info mismatchedFormatInfo mismatchedVersionInfo deprecatedInfo deprecatedV2Info |
 	self assert: OPFsmModelSerializer formatName equals: #graphml.
-	self assert: OPFsmModelSerializer exportVersion equals: 1.
+	self assert: OPFsmModelSerializer exportVersion equals: 2.
 	self assert: OPFsmModelSerializer minImportVersion equals: 1.
+	self assert: OPFsmModelSerializer maxImportVersion equals: 2.
 	self assert: OPFsmModelSerializer exportSubject equals: #model.
 	self assertCollection: OPFsmModelSerializer fileExtensions hasSameElements: #( #xml ).
 
 	matchingInfo := OPFsmModelSerializer exportInfo.
 	self
 		assert: (OPFsmModelSerializer supportsExportInfo: matchingInfo)
-		description: 'Serializer must support its own export metadata'.
+		description: 'Serializer must support its own v2 export metadata'.
+
+	v1Info := OPExportInfo new
+		          subject: #model;
+		          format: #graphml;
+		          version: 1;
+		          yourself.
+	self
+		assert: (OPFsmModelSerializer supportsExportInfo: v1Info)
+		description: 'Serializer must remain backward-compatible with v1 GraphML models'.
 
 	mismatchedFormatInfo := OPExportInfo new
 		                        subject: #model;
@@ -57,15 +67,16 @@ OPFsmModelSerializerTest >> testMetadataAndFormatIdentifiers [
 	mismatchedVersionInfo := OPExportInfo new
 		                         subject: #model;
 		                         format: #graphml;
-		                         version: 2;
+		                         version: 3;
 		                         yourself.
 	self
 		deny: (OPFsmModelSerializer supportsExportInfo: mismatchedVersionInfo)
-		description: 'Serializer must reject an unsupported version'.
+		description: 'Serializer must reject a future unsupported version'.
 
 	self assert: serializer formatName equals: #graphml.
 	self assert: serializer fileExtension equals: #xml.
 	self assert: OPFsmModelDeprecatedSerializer formatName equals: #'graphml-ston'.
+	self assert: OPFsmModelDeprecatedSerializer exportVersion equals: 1.
 	self assertCollection: OPFsmModelDeprecatedSerializer fileExtensions hasSameElements: #( #ston ).
 
 	deprecatedInfo := OPExportInfo new
@@ -75,7 +86,16 @@ OPFsmModelSerializerTest >> testMetadataAndFormatIdentifiers [
 		                  yourself.
 	self
 		assert: (OPFsmModelDeprecatedSerializer supportsExportInfo: deprecatedInfo)
-		description: 'Deprecated serializer must support graphml-ston export metadata'
+		description: 'Deprecated serializer must support v1 graphml-ston export metadata'.
+
+	deprecatedV2Info := OPExportInfo new
+		                    subject: #model;
+		                    format: #'graphml-ston';
+		                    version: 2;
+		                    yourself.
+	self
+		deny: (OPFsmModelDeprecatedSerializer supportsExportInfo: deprecatedV2Info)
+		description: 'Deprecated serializer must not advertise v2 graphml-ston support'
 ]
 
 { #category : 'tests' }

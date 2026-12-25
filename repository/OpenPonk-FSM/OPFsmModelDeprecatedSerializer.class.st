@@ -11,6 +11,12 @@ Class {
 }
 
 { #category : 'accessing' }
+OPFsmModelDeprecatedSerializer class >> exportVersion [
+
+	^ 1
+]
+
+{ #category : 'accessing' }
 OPFsmModelDeprecatedSerializer class >> fileExtensions [
 
 	^ #( #ston )

@@ -77,6 +77,39 @@ OPFsmTest >> testLegacyIncomingTransitionAlias [
 ]
 
 { #category : 'tests' }
+OPFsmTest >> testMatchRegexAndResetToDefault [
+
+	| sourceState targetState transition |
+	sourceState := OPFsmState named: 'S1'.
+	targetState := OPFsmState named: 'S2'.
+	transition := OPFsmTransition from: sourceState to: targetState named: 'd'.
+
+	self assert: transition matchRegex isNil description: 'New transition must have no matchRegex by default'.
+	transition matchRegex: '^[0-9]$'.
+	self assert: transition matchRegex equals: '^[0-9]$'.
+	self assert: (transition matches: '7') description: 'Regex transition must match digit string'.
+	self assert: (transition matches: 7) description: 'Regex transition must match digit coerced via asString'.
+	self deny: (transition matches: 'd') description: 'Regex transition must reject its literal label when regex does not match'.
+
+	self should: [ transition matchRegex: '[' ] raise: RegexSyntaxError.
+	self assert: transition matchRegex equals: '^[0-9]$'.
+
+	transition matchBlock: [ :value | value = 'custom' ].
+	self assert: transition matchRegex isNil description: 'Assigning custom matchBlock must clear matchRegex'.
+	self assert: (transition matches: 'custom') description: 'Custom matchBlock must still work in-memory'.
+
+	transition matchRegex: '^[a-z]$'.
+	transition matchRegex: ''.
+	self assert: transition matchRegex isNil description: 'Blank matchRegex must clear stored regex'.
+	self assert: (transition matches: 'd') description: 'Clearing matchRegex must restore default name-based matching'.
+
+	transition matchRegex: '^[a-z]$'.
+	transition matchRegex: nil.
+	self assert: transition matchRegex isNil description: 'Nil matchRegex must clear stored regex'.
+	self assert: (transition matches: 'd') description: 'Setting nil matchRegex must restore default name-based matching'
+]
+
+{ #category : 'tests' }
 OPFsmTest >> testModelAndVertexPredicates [
 
 	| bareVertex anotherTransition |

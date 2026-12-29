@@ -66,6 +66,16 @@ OPFsmTest >> testEmptyExampleModel [
 ]
 
 { #category : 'tests' }
+OPFsmTest >> testIsValidMatchRegex [
+
+	self assert: (OPFsmTransition isValidMatchRegex: nil) description: 'Nil regex must be treated as valid (clears regex)'.
+	self assert: (OPFsmTransition isValidMatchRegex: '') description: 'Empty regex must be treated as valid (clears regex)'.
+	self assert: (OPFsmTransition isValidMatchRegex: '^[0-9]$') description: 'Well-formed regex must be valid'.
+	self deny: (OPFsmTransition isValidMatchRegex: '^[0-9') description: 'Unclosed character class must be rejected as invalid regex'.
+	self deny: (OPFsmTransition isValidMatchRegex: '(') description: 'Unclosed group must be rejected as invalid regex'
+]
+
+{ #category : 'tests' }
 OPFsmTest >> testLegacyIncomingTransitionAlias [
 
 	| legacyTransition |

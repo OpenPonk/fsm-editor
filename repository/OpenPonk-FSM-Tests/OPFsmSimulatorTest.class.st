@@ -120,6 +120,49 @@ OPFsmSimulatorTest >> testBackAfterSingleSymbolFailureRestoresButtonsAndTerminal
 ]
 
 { #category : 'tests' }
+OPFsmSimulatorTest >> testEmptyInputEpsilonAcceptanceAndRejection [
+
+	| events decimalModel decimalProject decimalProjectController decimalDiagramController decimalSimulator decimalEvents |
+	events := OrderedCollection new.
+	simulator recognizer when: OPFsmRecognizerSuccess do: [ :event | events add: #success -> event place name ] for: self.
+	simulator recognizer when: OPFsmRecognizerFailure do: [ :event | events add: #failure -> event place name ] for: self.
+
+	simulator input text: ''.
+	self assert: simulator startButton isEnabled description: 'Empty input must allow starting simulation'.
+	simulator startAction.
+	simulator nextAction.
+	self assert: events asArray equals: { (#success -> '%3=0') }.
+
+	decimalModel := OPFsmExamples exampleDecimal.
+	decimalProject := OPProject named: 'FSM Decimal Epsilon Test'.
+	decimalProject addModel: decimalModel.
+	decimalProjectController := OPProjectController forProject: decimalProject.
+	decimalDiagramController := OPFsmController new.
+	decimalProjectController addDiagramController: decimalDiagramController.
+	decimalDiagramController canvasPresenter: OPHeadlessCanvasPresenter new.
+	decimalDiagramController diagramElement: (OPOpenPonkDiagram forModelElement: decimalModel).
+	decimalDiagramController model: decimalModel.
+	decimalDiagramController showAllElements.
+	decimalSimulator := OPFsmSimulator newApplication: SpApplication defaultApplication.
+	[
+		decimalSimulator diagramController: decimalDiagramController.
+		decimalSimulator build.
+		decimalEvents := OrderedCollection new.
+		decimalSimulator recognizer
+			when: OPFsmRecognizerSuccess
+			do: [ :event | decimalEvents add: #success -> event place name ]
+			for: self.
+		decimalSimulator recognizer
+			when: OPFsmRecognizerFailure
+			do: [ :event | decimalEvents add: #failure -> event place name ]
+			for: self.
+		decimalSimulator input text: ''.
+		decimalSimulator startAction.
+		decimalSimulator nextAction.
+		self assert: decimalEvents asArray equals: { (#failure -> 'Z') } ] ensure: [ decimalSimulator closed ]
+]
+
+{ #category : 'tests' }
 OPFsmSimulatorTest >> testFailureMidInputDisablesNextAndRunButtons [
 
 	| zeroState zeroShape diagramTheme firstBox boxTheme |
@@ -193,16 +236,18 @@ OPFsmSimulatorTest >> testInitialStateAndInputReactivity [
 	self assert: simulator input text equals: ''.
 	self assert: simulator letterPanel data equals: ''.
 	self assert: simulator resetButton isEnabled description: 'Reset button must be enabled initially'.
-	self deny: simulator startButton isEnabled description: 'Start button must be disabled while input is empty'.
+	self
+		assert: simulator startButton isEnabled
+		description: 'Start button must be enabled even when input is empty to allow epsilon testing'.
 	self deny: simulator stopButton isEnabled description: 'Stop button must be disabled initially'.
 	self deny: simulator backButton isEnabled description: 'Back button must be disabled initially'.
 	self deny: simulator nextButton isEnabled description: 'Next button must be disabled initially'.
 	self deny: simulator runButton isEnabled description: 'Run button must be disabled initially'.
 
 	simulator input text: '1, 0'.
-	self assert: simulator startButton isEnabled description: 'Start button must become enabled when input is non-empty'.
+	self assert: simulator startButton isEnabled description: 'Start button must remain enabled when input is non-empty'.
 	simulator input text: ''.
-	self deny: simulator startButton isEnabled description: 'Start button must become disabled when input is cleared'
+	self assert: simulator startButton isEnabled description: 'Start button must remain enabled when input is cleared'
 ]
 
 { #category : 'tests' }

@@ -14,6 +14,16 @@ Class {
 	#tag : 'Models'
 }
 
+{ #category : 'testing' }
+OPFsmTransition class >> isValidMatchRegex: aString [
+
+	(aString isNil or: [ aString isEmpty ]) ifTrue: [ ^ true ].
+	[ aString asRegex ]
+		on: RegexSyntaxError
+		do: [ ^ false ].
+	^ true
+]
+
 { #category : 'comparing' }
 OPFsmTransition >> = otherTransition [
 	^ (otherTransition respondsTo: #isTransition)

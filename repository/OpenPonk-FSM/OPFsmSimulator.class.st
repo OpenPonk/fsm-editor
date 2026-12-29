@@ -565,7 +565,7 @@ OPFsmSimulator >> updateButtonStates [
 	canInteract := isStarted and: [ isStale not ].
 	input enabled: isStarted not.
 	separatorInput enabled: isStarted not.
-	startButton enabled: (isStarted not and: [ input text isNotEmpty ]).
+	startButton enabled: isStarted not.
 	stopButton enabled: isStarted.
 	backButton enabled: (canInteract and: [ isPlaying not and: [ recognizer isPathEmpty not ] ]).
 	nextButton enabled: (canInteract and: [ isPlaying not and: [ recognizer canContinue ] ]).

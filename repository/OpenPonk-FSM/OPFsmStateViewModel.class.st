@@ -14,9 +14,10 @@ Class {
 OPFsmStateViewModel class >> modelClass [ ^ OPFsmState
 ]
 
-{ #category : 'building' }
+{ #category : 'forms' }
 OPFsmStateViewModel >> buildEditorForm: aForm [
-	aForm bindTextInput: 'Name' property: #name.
+
+	aForm bindText: 'Name' property: #name.
 	aForm bindCheckbox: 'Final' property: #isFinal
 ]
 

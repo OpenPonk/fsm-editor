@@ -20,6 +20,22 @@ OPFsmTransitionViewModel >> attachModelFrom: sourceViewModel to: targetViewModel
 	self model target: targetViewModel model.
 ]
 
+{ #category : 'forms' }
+OPFsmTransitionViewModel >> buildEditorForm: aForm [
+
+	| regexInput statusLabel |
+	aForm bindTextInput: 'Name' property: #name.
+	regexInput := aForm addTextInput: 'Match Regex'.
+	regexInput placeholder: 'Optional regex (overrides Name)'.
+	statusLabel := aForm addLabel: ''.
+	aForm bindings add: (OPFsmMatchRegexBinding new
+			 statusLabel: statusLabel;
+			 form: aForm
+			 presenter: regexInput
+			 accessor: (OPModelPropertyAccessor on: #matchRegex)
+			 description: nil)
+]
+
 { #category : 'accessing' }
 OPFsmTransitionViewModel >> icon [
 	^ OPFsmIcons opFsmTransitionIcon

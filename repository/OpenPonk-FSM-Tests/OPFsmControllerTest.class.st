@@ -64,3 +64,54 @@ OPFsmControllerTest >> testInitializePalette [
 			entry performAction.
 			self assert: (palette selectedTool instVarNamed: #controller) class identicalTo: eachPair value ]
 ]
+
+{ #category : 'tests' }
+OPFsmControllerTest >> testNoteAndBoundarySurviveNewControllerForUndoRedoAndTabReopen [
+
+	| undoManager diagram projectController noteCommand boundaryCommand reopenedCanvas reopenedController |
+	self assert: (controller newControllerFor: OPNote new) class identicalTo: OPNoteController.
+	self assert: (controller newControllerFor: OPBoundary new) class identicalTo: OPBoundaryController.
+
+	projectController := controller projectController.
+	undoManager := projectController undoManager.
+	diagram := controller diagramElement.
+
+	noteCommand := OPCreateNodeCommand
+		               controller: OPNoteController new
+		               parentModel: model
+		               diagramController: controller
+		               position: 40 @ 40.
+	boundaryCommand := OPCreateNodeCommand
+		                   controller: OPBoundaryController new
+		                   parentModel: model
+		                   diagramController: controller
+		                   position: 120 @ 80.
+	undoManager execute: noteCommand.
+	undoManager execute: boundaryCommand.
+
+	undoManager undo.
+	undoManager undo.
+	undoManager redo.
+	undoManager redo.
+	self assert: (controller controllerForModel: noteCommand diagramElement) class identicalTo: OPNoteController.
+	self assert: (controller controllerForModel: boundaryCommand diagramElement) class identicalTo: OPBoundaryController.
+
+	projectController removeDiagramController: controller.
+	controller removeAllControllers.
+	controller removeController.
+
+	reopenedCanvas := RSCanvas new.
+	diagram canvas: reopenedCanvas.
+	reopenedController := OPFsmController new.
+	projectController addDiagramController: reopenedController.
+	reopenedController
+		model: model;
+		diagramElement: diagram;
+		canvasPresenter: (OPHeadlessCanvasPresenter new
+				 canvas: reopenedCanvas;
+				 yourself).
+	reopenedController showDiagramElement: diagram.
+
+	self assert: (reopenedController controllerForModel: noteCommand diagramElement) class identicalTo: OPNoteController.
+	self assert: (reopenedController controllerForModel: boundaryCommand diagramElement) class identicalTo: OPBoundaryController
+]

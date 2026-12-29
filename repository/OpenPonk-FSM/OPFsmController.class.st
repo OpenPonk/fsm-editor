@@ -51,9 +51,8 @@ OPFsmController >> initializePalette: aPalette [
 OPFsmController >> newControllerFor: aModel [
 	"IncomingTransition identifies itself as transition, but is not"
 
-	^ super
-		newControllerFor:
-			(aModel isTransition
-				ifTrue: [ aModel asTransition ]
-				ifFalse: [ aModel ])
+	aModel isDiagramElement ifTrue: [ ^ super newControllerFor: aModel ].
+	^ super newControllerFor: (aModel isTransition
+			   ifTrue: [ aModel asTransition ]
+			   ifFalse: [ aModel ])
 ]
